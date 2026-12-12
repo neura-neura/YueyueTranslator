@@ -52,7 +52,7 @@ export function BottomDock({
   return (
     <nav className={`bottom-dock ${chatboxOpen ? "chatbox-open" : ""}`} aria-label={t("navigation.main")}>
       <DockButton label={t("navigation.live")} active={page === "live"} onClick={() => onPageChange("live")}><MessageSquare /></DockButton>
-      <DockButton label={t("personalGlossary.title")} onClick={openGlossary}><BookOpenText /></DockButton>
+      <DockButton label={t("personalGlossary.title")} active={page === "glossary"} onClick={openGlossary}><BookOpenText /></DockButton>
       <DockButton label={t("navigation.settings")} active={page === "settings"} badge={updateAvailable} onIntent={() => onPageIntent?.("settings")} onClick={() => onPageChange("settings")}><SlidersHorizontal /></DockButton>
       <i className="dock-divider" aria-hidden="true" />
       <DockButton label={t("navigation.compact")} tonal onClick={onCompact}><Shrink /></DockButton>

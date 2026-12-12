@@ -63,6 +63,25 @@ pub fn is_locked(window: &tauri::WebviewWindow) -> bool {
     }
 }
 
+#[tauri::command]
+pub fn lock_compact_window(window: tauri::WebviewWindow) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        if window.label() != "main" || window.state::<State>().hotkey.lock().unwrap().is_none() {
+            return Err("The compact subtitle shortcut is unavailable".into());
+        }
+        if !is_locked(&window) {
+            toggle(window.app_handle());
+        }
+        Ok(())
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        Err("Compact subtitle locking requires Windows".into())
+    }
+}
+
 #[cfg(windows)]
 pub fn toggle(app: &tauri::AppHandle) {
     let Some(window) = app.get_webview_window("main") else {

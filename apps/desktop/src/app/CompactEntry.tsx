@@ -161,7 +161,7 @@ export function CompactEntry({
   }, [chatboxVisible, chatboxMounted, heightLocked, overlayOpen, clearPendingTimer, clearUnlockWait, finishClose]);
 
   useLayoutEffect(() => {
-    if (!chatboxVisible || !chatboxMounted || chatboxOpen) return;
+    if (compact.locked || !chatboxVisible || !chatboxMounted || chatboxOpen) return;
     const element = chatboxRef.current;
     if (!element) return;
     const target = measureTargetChatboxHeight(element, expandedIntentRef.current);
@@ -191,18 +191,18 @@ export function CompactEntry({
       setHeightLocked(false);
       setChatboxHeight(0);
     });
-  }, [chatboxVisible, chatboxMounted, chatboxOpen, clearPendingTimer, resizeCompactWindow, syncSteadyHeight]);
+  }, [compact.locked, chatboxVisible, chatboxMounted, chatboxOpen, clearPendingTimer, resizeCompactWindow, syncSteadyHeight]);
 
   useLayoutEffect(() => {
     const element = chatboxRef.current;
-    if (!chatboxMounted || !element) return;
+    if (compact.locked || !chatboxMounted || !element) return;
     const observer = new ResizeObserver(() => {
       if (animatingRef.current || !chatboxVisible || !chatboxOpen) return;
       syncSteadyHeight();
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [chatboxMounted, chatboxVisible, chatboxOpen, syncSteadyHeight]);
+  }, [compact.locked, chatboxMounted, chatboxVisible, chatboxOpen, syncSteadyHeight]);
 
   useEffect(() => {
     void resizeCompactWindow(panelState).catch((reason) => {
@@ -301,7 +301,7 @@ export function CompactEntry({
   } as CSSProperties;
 
   return (
-    <div style={style} className={`compact-root ${compact.transparentBackground ? "compact-root-transparent" : ""} ${overlayOpen ? "compact-root-overlay" : ""} ${selectionPanelOpen ? "compact-root-selection" : ""} ${(chatboxMounted || heightLocked) && !overlayOpen ? "compact-root-chatbox" : ""}`}>
+    <div style={style} className={`compact-root ${compact.transparentBackground ? "compact-root-transparent" : ""} ${!compact.locked && overlayOpen ? "compact-root-overlay" : ""} ${!compact.locked && selectionPanelOpen ? "compact-root-selection" : ""} ${!compact.locked && (chatboxMounted || heightLocked) && !overlayOpen ? "compact-root-chatbox" : ""}`}>
       <CompactView
         hiddenTracks={playerDisplay.hiddenTracks}
         hiddenSourceLanguages={playerDisplay.hiddenSourceLanguages}
@@ -313,6 +313,9 @@ export function CompactEntry({
         onFontSizeChange={compact.setFontSize}
         locked={compact.locked}
         lockShortcut={compact.lockShortcut}
+        onLock={compact.lockWithMouse}
+        textEdge={compact.textEdge}
+        onTextEdgeChange={compact.setTextEdge}
         alwaysOnTop={compact.alwaysOnTop}
         alwaysOnTopDisabled={compact.alwaysOnTopAvailable === false}
         onToggleAlwaysOnTop={() => void compact.toggleAlwaysOnTop()}
@@ -348,7 +351,7 @@ export function CompactEntry({
         onClose={() => void compact.closeWindow()}
         onResize={() => void compact.startCompactResize()}
       />
-      {chatboxMounted && (
+      {!compact.locked && chatboxMounted && (
         <div
           className={`motion-reveal compact-chatbox-reveal${chatboxOpen ? " open" : ""}`}
           aria-hidden={!chatboxVisible}
@@ -380,7 +383,7 @@ export function CompactEntry({
           </div>
         </div>
       )}
-      {runtime.error && (
+      {!compact.locked && runtime.error && (
         <div className="compact-error-banner">
           <ErrorBanner
             error={runtime.error}

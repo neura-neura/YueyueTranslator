@@ -42,7 +42,7 @@
 .status-summary .status-motion-content > i { width: 1px; height: 22px; flex: 0 0 1px; background: var(--border); opacity: 0.55; }
 .core-summary strong { display: flex; align-items: center; gap: 6px; }
 .core-summary strong i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-quiet); }
-.core-summary.connection-connected strong i { background: var(--primary); box-shadow: 0 0 0 3px rgba(116, 214, 255, 0.25); }
+.core-summary.connection-connected strong i { background: var(--primary); box-shadow: 0 0 0 3px rgba(198, 166, 246, 0.25); }
 .core-summary.connection-disconnected strong i { background: var(--error); box-shadow: 0 0 0 3px var(--error-ring); }
 .mute-summary.muted strong { color: var(--warning); }
 .mute-summary.error strong,

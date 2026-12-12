@@ -134,8 +134,8 @@
 .microphone-calibration-status > span { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: var(--surface-subtle); }
 .microphone-calibration-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-quiet); }
 .microphone-calibration-status.phase-quiet i,
-.microphone-calibration-status.phase-speech i { background: var(--primary); box-shadow: 0 0 0 5px rgba(116, 214, 255, 0.18); animation: microphone-calibration-pulse 1s ease-in-out infinite; }
-.microphone-calibration-status.phase-ready i { background: var(--primary-hover); box-shadow: 0 0 0 5px rgba(116, 214, 255, 0.16); }
+.microphone-calibration-status.phase-speech i { background: var(--primary); box-shadow: 0 0 0 5px rgba(198, 166, 246, 0.18); animation: microphone-calibration-pulse 1s ease-in-out infinite; }
+.microphone-calibration-status.phase-ready i { background: var(--primary-hover); box-shadow: 0 0 0 5px rgba(198, 166, 246, 0.16); }
 .microphone-calibration-status.phase-failed i { background: var(--error); }
 .microphone-calibration-status > div { display: grid; gap: 4px; }
 .microphone-calibration-status strong { color: var(--text); font-size: var(--settings-text-label); font-weight: var(--settings-weight-heading); line-height: var(--settings-leading-label); }

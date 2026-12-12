@@ -20,6 +20,9 @@ import {
   readCompactDisplayMode,
   readCompactFontSize,
   readCompactLockShortcut,
+  readCompactTextEdge,
+  writeCompactTextEdge,
+  type CompactTextEdge,
   readCompactWindowPosition,
   writeCompactAlwaysOnTop,
   writeCompactDisplayMode,
@@ -42,6 +45,11 @@ export function useCompactWindow({
   reportError: (reason: unknown, fallbackKey: string, source?: string) => void;
 }) {
   const [compact, setCompact] = useState(false);
+  const [textEdge, setTextEdgeState] = useState(readCompactTextEdge);
+  const setTextEdge = useCallback((edge: CompactTextEdge) => {
+    setTextEdgeState(edge);
+    writeCompactTextEdge(edge);
+  }, []);
   const [locked, setLocked] = useState(false);
   const [lockShortcut, setLockShortcut] = useState<string | null>(null);
   const lockedRef = useRef(false);
@@ -502,10 +510,18 @@ export function useCompactWindow({
     }
   }, []);
 
+  const lockWithMouse = useCallback(() => {
+    if (!lockListenerRef.current || lockedRef.current) return;
+    void invoke("lock_compact_window").catch((reason) => reportError(reason, "errors.window.compactLock", "compactLock"));
+  }, [reportError]);
+
   return useMemo(() => ({
     compact,
     locked,
     lockShortcut,
+    lockWithMouse,
+    textEdge,
+    setTextEdge,
     displayMode,
     toggleDisplayMode,
     fontSize,
@@ -538,6 +554,9 @@ export function useCompactWindow({
     height,
     locked,
     lockShortcut,
+    lockWithMouse,
+    textEdge,
+    setTextEdge,
     resizeCompactWindow,
     setFontSize,
     startCompactResize,

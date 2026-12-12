@@ -102,7 +102,7 @@
   position: fixed;
   z-index: 80;
   border-radius: var(--radius-sm);
-  background: rgba(116, 214, 255, 0.12);
+  background: rgba(198, 166, 246, 0.12);
   pointer-events: none;
 }
 .message-group .bubble { transition: background-color 140ms ease-out; }
@@ -443,7 +443,7 @@
   82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -4px) scale(0.99); }
 }
-.subtitle-analysis-feedback:focus-visible { outline: 3px solid rgba(116, 214, 255, 0.18); outline-offset: -1px; }
+.subtitle-analysis-feedback:focus-visible { outline: 3px solid rgba(198, 166, 246, 0.18); outline-offset: -1px; }
 button.subtitle-analysis-feedback:active { transform: scale(0.96); }
 @media (hover: hover) {
   button.subtitle-analysis-feedback:hover { border-color: var(--primary-soft); color: var(--primary-ink); background: var(--primary-softer); }

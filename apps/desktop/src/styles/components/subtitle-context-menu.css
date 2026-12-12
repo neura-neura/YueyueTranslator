@@ -42,7 +42,7 @@
 .subtitle-context-menu > button svg { flex: 0 0 auto; }
 .subtitle-context-menu > button:disabled { color: var(--text-quiet); opacity: 0.65; cursor: wait; }
 .subtitle-context-menu > button:focus-visible {
-  outline: 3px solid rgba(116, 214, 255, 0.18);
+  outline: 3px solid rgba(198, 166, 246, 0.18);
   outline-offset: -1px;
 }
 .subtitle-context-menu > button:active:not(:disabled) { transform: scale(0.98); }

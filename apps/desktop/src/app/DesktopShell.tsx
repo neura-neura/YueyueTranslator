@@ -13,6 +13,7 @@ import { SectionErrorBoundary } from "../shared/ui/AppErrorBoundary";
 import { ErrorBanner } from "./components/ErrorBanner";
 import { PastConversationNotice } from "./components/PastConversationNotice";
 import { WorkspaceFrame } from "./components/WorkspaceFrame";
+import { ManualGlossaryPage } from "../glossary/ManualGlossary";
 import { conversationViewKey } from "../conversations/conversation-state";
 import { ConversationSidebar } from "../conversations/ConversationSidebar";
 import { useConversationTransition } from "../conversations/useConversationTransition";
@@ -468,6 +469,7 @@ export function DesktopShell({
               </div>
             )}
 
+            {page === "glossary" && <ManualGlossaryPage />}
             {page === "settings" && settings.value && (
               <SectionErrorBoundary section="settings" resetKey={page}>
                 <Suspense fallback={<PageLoading />}>

@@ -226,7 +226,15 @@
       "subtitleFontSize": "字幕の文字サイズ",
       "subtitleFontSizeCurrent": "字幕の文字サイズ：{{size}} px",
       "compactLocked": "字幕ウィンドウをロック中 · {{shortcut}} で解除",
-      "compactUnlocked": "字幕ウィンドウを移動できます · {{shortcut}} でロック",
+      "compactUnlocked": "字幕をロック · {{shortcut}}",
+      "subtitleTextEdge": {
+        "title": "字幕の縁取り",
+        "none": "なし",
+        "outline": "輪郭",
+        "depressed": "くぼみ",
+        "dropShadow": "影",
+        "raised": "浮き出し"
+      },
       "backgroundOpacity": "背景の不透明度",
       "backgroundOpacityCurrent": "背景の不透明度：{{percent}}%",
       "subtitleOnlyMode": "字幕のみモードに切り替え",

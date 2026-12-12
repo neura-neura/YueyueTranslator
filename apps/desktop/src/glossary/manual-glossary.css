@@ -1,24 +1,100 @@
-.manual-glossary-context { position: fixed; z-index: 1100; display: inline-flex; gap: 8px; align-items: center; }
-.manual-glossary-dialog { width: min(720px, calc(100vw - 36px)); max-height: calc(100vh - 36px); overflow: auto; padding: 24px; }
-.manual-glossary-dialog h2 { margin: 0 32px 18px 0; }
-.manual-glossary-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.manual-glossary-filters label { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 160px; }
-.manual-glossary-filters input { width: 100%; }
-.manual-glossary-form { display: grid; gap: 14px; }
-.manual-glossary-form label { display: grid; gap: 5px; }
-.manual-glossary-dialog :is(input, textarea, select) {
+.manual-glossary-context {
+  position: fixed;
+  z-index: 1100;
+}
+
+.manual-glossary-panel,
+.manual-glossary-form {
+  display: grid;
+  gap: var(--settings-group-gap);
+}
+
+.manual-glossary-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.manual-glossary-search {
+  position: relative;
+  flex: 1 1 180px;
+}
+
+.manual-glossary-search svg {
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 50%;
+  color: var(--text-quiet);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.manual-glossary-panel input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--settings-control-height);
+  padding-inline: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface);
   color: var(--text);
-  padding: 8px;
-  font: inherit;
+  background: var(--surface);
+  box-shadow: var(--control-shadow);
 }
-.manual-glossary-list { display: grid; padding: 0; gap: 8px; list-style: none; }
-.manual-glossary-list li { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); gap: 8px; }
-.manual-glossary-list li > div:first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; white-space: pre-wrap; }
-.manual-glossary-list small { margin-inline-start: 8px; color: var(--text-secondary); }
-.manual-glossary-list p { margin: 5px 0 0; }
-.manual-glossary-actions { display: flex; align-items: flex-start; justify-content: flex-end; gap: 6px; }
-.manual-glossary-empty { color: var(--text-secondary); }
+
+.manual-glossary-panel input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--control-focus-shadow);
+}
+
+.manual-glossary-search input { padding-inline-start: 34px; }
+.manual-glossary-form textarea { min-height: 0; font: inherit; }
+.manual-glossary-form textarea,
+.manual-glossary-panel input { font-size: var(--settings-text-label); }
+
+.manual-glossary-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-glossary-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.manual-glossary-list li > div:first-child {
+  min-width: 0;
+  flex: 1 1 180px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.manual-glossary-list small {
+  margin-inline-start: 8px;
+  color: var(--text-quiet);
+  font-size: var(--settings-text-caption);
+}
+
+.manual-glossary-list p {
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--settings-text-label);
+}
+
+.manual-glossary-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.manual-glossary-empty { margin: 0; color: var(--text-secondary); }
 .compact-translation { user-select: text; cursor: text; }

@@ -169,7 +169,7 @@
 .system-scale-stepper button:first-child { border-bottom: 1px solid var(--border); }
 .system-scale-stepper button:hover:not(:disabled) { color: var(--primary-ink); background: var(--primary-softer); }
 .system-scale-stepper button:active:not(:disabled) { color: var(--primary); background: var(--primary-soft); }
-.system-scale-stepper button:focus-visible { outline: 0; color: var(--primary-ink); background: var(--primary-softer); box-shadow: inset 0 0 0 1px rgba(116, 214, 255, 0.34); }
+.system-scale-stepper button:focus-visible { outline: 0; color: var(--primary-ink); background: var(--primary-softer); box-shadow: inset 0 0 0 1px rgba(198, 166, 246, 0.34); }
 .system-scale-stepper button:disabled { opacity: 0.32; cursor: not-allowed; }
 .system-onboarding-setting > div { display: grid; gap: 4px; }
 .system-onboarding-setting > div > .settings-validation-error { margin: 2px 0 0; }

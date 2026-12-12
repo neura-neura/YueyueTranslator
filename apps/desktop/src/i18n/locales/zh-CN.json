@@ -226,7 +226,15 @@
       "subtitleFontSize": "字幕字号",
       "subtitleFontSizeCurrent": "字幕字号：{{size}} px",
       "compactLocked": "字幕窗口已锁定 · 按 {{shortcut}} 解锁",
-      "compactUnlocked": "字幕窗口未锁定 · 按 {{shortcut}} 锁定",
+      "compactUnlocked": "锁定字幕 · {{shortcut}}",
+      "subtitleTextEdge": {
+        "title": "字幕描边",
+        "none": "无",
+        "outline": "轮廓",
+        "depressed": "凹陷",
+        "dropShadow": "投影",
+        "raised": "浮雕"
+      },
       "backgroundOpacity": "背景不透明度",
       "backgroundOpacityCurrent": "背景不透明度：{{percent}}%",
       "subtitleOnlyMode": "切换到纯字幕模式",

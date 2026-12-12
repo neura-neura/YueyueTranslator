@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Eye, FileText, Languages, Layers2, Link2, MessageSquareText, ScanText, Sparkles } from "lucide-react";
+import { Eye, FileText, Languages, Layers2, Link2, MessageSquareText, ScanText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmDialog } from "../../app/components/ConfirmDialog";
@@ -36,8 +36,6 @@ export function ModelAssignmentsSection({ settings, profiles, applySettings }: {
     translationDefaultReady && t("settings.modelAssignments.translation"),
     translationDefaultReady && t("settings.modelAssignments.ocrTranslation"),
     textReady && t("settings.modelAssignments.conversationTitles"),
-    textReady && t("settings.modelAssignments.learningAi"),
-    visionReady && t("settings.modelAssignments.visionQuestions"),
     visionReady && t("settings.modelAssignments.ocrVision"),
   ].filter((item): item is string => Boolean(item));
   const batchTasks = formatLocalizedList(batchTaskItems, locale);
@@ -51,8 +49,6 @@ export function ModelAssignmentsSection({ settings, profiles, applySettings }: {
       ...(visionReady ? { vision_model: { ...(current.ocr.vision_model ?? DEFAULT_OCR_VISION_MODEL), use_default_model: true } } : {}),
     },
     conversation_titles: textReady ? { ...current.conversation_titles, use_default_model: true } : current.conversation_titles,
-    vision: visionReady ? { ...current.vision, use_default_model: true } : current.vision,
-    learning_ai: textReady ? { ...current.learning_ai, use_default_model: true } : current.learning_ai,
   }));
   return <div className="model-assignments-section settings-section-active">
     <div className="model-defaults-grid">
@@ -97,18 +93,6 @@ export function ModelAssignmentsSection({ settings, profiles, applySettings }: {
             value={settings.conversation_titles}
             fallback={defaults.text} profiles={profiles} capability="text_generation"
             onChange={(value) => update((current) => ({ ...current, conversation_titles: { ...current.conversation_titles, ...value } }))} />
-        </div>
-        <div className="model-assignment-item">
-          <ModelSelectionField icon={<Sparkles size={16} />} label={t("settings.modelAssignments.learningAi")}
-            value={settings.learning_ai}
-            fallback={defaults.text} profiles={profiles} capability="text_generation"
-            onChange={(value) => update((current) => ({ ...current, learning_ai: { ...current.learning_ai, ...value } }))} />
-        </div>
-        <div className="model-assignment-item">
-          <ModelSelectionField icon={<Eye size={16} />} label={t("settings.modelAssignments.visionQuestions")}
-            value={settings.vision}
-            fallback={defaults.vision} profiles={profiles} capability="image_understanding"
-            onChange={(value) => update((current) => ({ ...current, vision: { ...current.vision, ...value } }))} />
         </div>
         <div className="model-assignment-item">
           <ModelSelectionField icon={<ScanText size={16} />} label={t("settings.modelAssignments.ocrVision")}

@@ -103,7 +103,9 @@ function App() {
 
   return (
     <PlatformCapabilitiesContext.Provider value={workspace.runtime.capabilities}>
-      <ManualGlossary showFullWindow={() => workspace.compact.compact ? workspace.compact.exitCompact() : Promise.resolve(true)}>
+      <ManualGlossary active={page === "glossary" && !compactActive} onNavigate={() => setPage("glossary")}
+        selectionEnabled={!workspace.compact.locked}
+        showFullWindow={() => workspace.compact.compact ? workspace.compact.exitCompact() : Promise.resolve(true)}>
       <VrDashboardBridge
         settings={workspace.settings.value}
         save={workspace.settings.update}
@@ -145,17 +147,19 @@ function App() {
           />
         </Suspense>
       )}
-      <PlayerAudioStartDialog
-        open={Boolean(workspace.capture.playerAudioStart.notice)}
-        openedAt={workspace.capture.playerAudioStart.notice?.openedAt ?? 0}
-        os={platformOs}
-        onDecision={workspace.capture.playerAudioStart.decide}
-      />
-      <MemoryCompressionDialog memory={workspace.capture.playerAudioStart.memory} />
-      <RuntimeWarningDialogs
-        vrchatWarningOpen={workspace.capture.vrchatWarningOpen}
-        onCloseVrchatWarning={workspace.capture.closeVrchatWarning}
-      />
+      {!workspace.compact.locked && <>
+        <PlayerAudioStartDialog
+          open={Boolean(workspace.capture.playerAudioStart.notice)}
+          openedAt={workspace.capture.playerAudioStart.notice?.openedAt ?? 0}
+          os={platformOs}
+          onDecision={workspace.capture.playerAudioStart.decide}
+        />
+        <MemoryCompressionDialog memory={workspace.capture.playerAudioStart.memory} />
+        <RuntimeWarningDialogs
+          vrchatWarningOpen={workspace.capture.vrchatWarningOpen}
+          onCloseVrchatWarning={workspace.capture.closeVrchatWarning}
+        />
+      </>}
       </ManualGlossary>
     </PlatformCapabilitiesContext.Provider>
   );

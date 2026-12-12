@@ -9,21 +9,21 @@
   color: var(--text);
   background: var(--canvas);
   font-synthesis: none;
-  --canvas: #f5f8fb;
+  --canvas: #f8f5fc;
   --surface: #ffffff;
-  --surface-subtle: #eef2f7;
-  --surface-elevated: #f9fbfd;
-  --text: #1d2834;
-  --text-secondary: #5a6878;
-  --text-quiet: #8b98a7;
-  --border: #dde2e9;
-  --border-strong: #cdd4dd;
-  --primary: #74D6FF;
-  --primary-hover: #56C8F5;
-  --primary-ink: #17617D;
-  --on-primary: #12394B;
-  --primary-soft: #DFF6FF;
-  --primary-softer: #F0FBFF;
+  --surface-subtle: #f0ebf7;
+  --surface-elevated: #fbf8fe;
+  --text: #282239;
+  --text-secondary: #625971;
+  --text-quiet: #9489a1;
+  --border: #e3ddec;
+  --border-strong: #d6cce2;
+  --primary: #c6a6f6;
+  --primary-hover: #b88fea;
+  --primary-ink: #653c92;
+  --on-primary: #36214f;
+  --primary-soft: #eee1fc;
+  --primary-softer: #f8f0ff;
   --error: #c94444;
   --error-soft: #fdf0ee;
   --error-border: #e8c9c5;
@@ -34,9 +34,9 @@
   --warning-ring: rgba(154, 100, 24, 0.16);
   --overlay-shadow: 0 16px 48px rgba(0, 0, 0, 0.06);
   --control-shadow: 0 1px 2px rgba(0, 0, 0, 0.035);
-  --control-focus-shadow: 0 0 0 3px rgba(116, 214, 255, 0.14), var(--control-shadow);
-  --focus-ring: rgba(116, 214, 255, 0.18);
-  --selection-background: #dfe3e8;
+  --control-focus-shadow: 0 0 0 3px rgba(198, 166, 246, 0.14), var(--control-shadow);
+  --focus-ring: rgba(198, 166, 246, 0.18);
+  --selection-background: #e6dcef;
   --surface-hover: rgba(255, 255, 255, 0.58);
   --surface-selected: #ffffff;
   --radius-sm: 8px;
@@ -47,20 +47,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #282c33;
-  --surface: #2f343e;
-  --surface-subtle: #2e343e;
-  --surface-elevated: #3b414d;
-  --text: #dce0e5;
-  --text-secondary: #a9afbc;
-  --text-quiet: #878a98;
-  --border: #363c46;
-  --border-strong: #464b57;
-  --primary: #3fb9ec;
-  --primary-hover: #2ba6db;
-  --primary-ink: #7fd8ff;
-  --primary-soft: rgba(116, 214, 255, 0.14);
-  --primary-softer: rgba(116, 214, 255, 0.08);
+  --canvas: #262132;
+  --surface: #30283d;
+  --surface-subtle: #2f273d;
+  --surface-elevated: #41364f;
+  --text: #e9e1ee;
+  --text-secondary: #bdb0c8;
+  --text-quiet: #a193af;
+  --border: #3c3249;
+  --border-strong: #51425e;
+  --primary: #ac81e2;
+  --primary-hover: #9a6bd6;
+  --primary-ink: #d1b6fb;
+  --primary-soft: rgba(198, 166, 246, 0.14);
+  --primary-softer: rgba(198, 166, 246, 0.08);
   --error: #e7878c;
   --error-soft: rgba(231, 135, 140, 0.12);
   --error-border: #6d3c40;
@@ -71,11 +71,11 @@
   --warning-ring: rgba(222, 193, 132, 0.2);
   --overlay-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
   --control-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --control-focus-shadow: 0 0 0 3px rgba(116, 214, 255, 0.22), var(--control-shadow);
-  --focus-ring: rgba(116, 214, 255, 0.26);
-  --selection-background: #3e4451;
+  --control-focus-shadow: 0 0 0 3px rgba(198, 166, 246, 0.22), var(--control-shadow);
+  --focus-ring: rgba(198, 166, 246, 0.26);
+  --selection-background: #4c3c60;
   --surface-hover: rgba(255, 255, 255, 0.07);
-  --surface-selected: #454a56;
+  --surface-selected: #51415f;
 }
 
 :lang(zh-CN),
@@ -114,10 +114,10 @@
 *::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: rgba(116, 214, 255, 0.48);
+  background: rgba(198, 166, 246, 0.48);
   background-clip: padding-box;
 }
-*::-webkit-scrollbar-thumb:hover { background-color: rgba(116, 214, 255, 0.72); }
+*::-webkit-scrollbar-thumb:hover { background-color: rgba(198, 166, 246, 0.72); }
 *::-webkit-scrollbar-corner { background: transparent; }
 
 html, body, #root { width: 100%; height: 100%; min-width: 320px; }
@@ -132,7 +132,7 @@ button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 button, label, select { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, select:focus-visible, input:focus-visible {
-  outline: 3px solid rgba(116, 214, 255, 0.58);
+  outline: 3px solid rgba(198, 166, 246, 0.58);
   outline-offset: 2px;
 }
 ::selection { color: var(--text); background: var(--selection-background); }

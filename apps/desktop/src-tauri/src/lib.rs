@@ -938,6 +938,7 @@ pub fn run() {
             update_native_labels,
             set_compact_window_topmost,
             compact_lock::configure_compact_lock,
+            compact_lock::lock_compact_window,
             resize_compact_window,
             vr_overlay::vr_overlay_status,
             vr_overlay::vr_overlay_retry,

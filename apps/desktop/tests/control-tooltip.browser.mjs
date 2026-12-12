@@ -38,6 +38,7 @@ test("compact controls use themed tooltips instead of native titles", {
       import {ControlTooltip} from './src/shared/ui/ControlTooltip';
       import {applyInterfaceScale, INTERFACE_LAYOUT_CHANGE_EVENT} from './src/app/interface-scale';
       import './src/styles.css';
+      import './src/styles/compact.css';
       await i18next.use(initReactI18next).init({lng:'zh-CN',resources:{'zh-CN':{translation:locale.translation}}});
       const preset=compactFontMetrics(19);
       const layoutVariables={...Object.fromEntries(Object.entries(COMPACT_LAYOUT).map(([name,value])=>[
@@ -47,13 +48,13 @@ test("compact controls use themed tooltips instead of native titles", {
       let setTransparent, setRunning, setMounted, setPerPlayer, setAlwaysOnTopDisabled, setLocked;
       function Fixture(){
         const [transparent,updateTransparent]=useState(false), [running,updateRunning]=useState(false), [mounted,updateMounted]=useState(true), [perPlayer,updatePerPlayer]=useState(false), [displayMode,setDisplayMode]=useState('fixed'), [alwaysOnTop,setAlwaysOnTop]=useState(true), [alwaysOnTopDisabled,updateAlwaysOnTopDisabled]=useState(false);
-        const [fontSize,setFontSize]=useState(19), [locked,updateLocked]=useState(false);
+        const [fontSize,setFontSize]=useState(19), [locked,updateLocked]=useState(false), [edge,setEdge]=useState('outline');
         setTransparent=updateTransparent;setRunning=updateRunning;setMounted=updateMounted;setPerPlayer=updatePerPlayer;setAlwaysOnTopDisabled=updateAlwaysOnTopDisabled;
         setLocked=updateLocked;
         return <><div className={'compact-root'+(transparent?' compact-root-transparent':'')} style={layoutVariables}>
         {mounted && <CompactView transparentBackground={transparent} onToggleBackground={()=>updateTransparent(value=>!value)} backgroundOpacity={75}
           onBackgroundOpacityChange={()=>{}} fontSize={fontSize} onFontSizeChange={setFontSize}
-          locked={locked} lockShortcut="Ctrl+Alt+L"
+          locked={locked} lockShortcut="Ctrl+Alt+L" onLock={()=>updateLocked(true)} textEdge={edge} onTextEdgeChange={setEdge}
           alwaysOnTop={alwaysOnTop} alwaysOnTopDisabled={alwaysOnTopDisabled} onToggleAlwaysOnTop={()=>setAlwaysOnTop(value=>!value)}
           playerLimit={perPlayer?4:undefined} displayMode={perPlayer?displayMode:undefined} onToggleDisplayMode={perPlayer?()=>setDisplayMode(mode=>mode==='fixed'?'scroll':'fixed'):undefined}
           subtitles={[]} subtitleHistory={[]} selectionTarget={null} running={running} vrchatMuted={false}
@@ -84,7 +85,7 @@ test("compact controls use themed tooltips instead of native titles", {
           leave(element);await wait(()=>!tooltip());
           check(!element.hasAttribute('aria-describedby'),'Closing removes the temporary description');
         }
-        const restore=document.querySelector('.compact-window-actions > button:not(.compact-close-button)');
+        let restore=document.querySelector('.compact-window-actions > button:not(.compact-close-button)');
         restore.setAttribute('aria-describedby','existing-description');
         await hover(restore);leave(restore);await wait(()=>!tooltip());
         check(restore.getAttribute('aria-describedby')==='existing-description','Existing accessible descriptions survive');
@@ -113,13 +114,30 @@ test("compact controls use themed tooltips instead of native titles", {
         await wait(()=>font.getAttribute('aria-label').includes('27 px'));
         fontInput.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
         await wait(()=>!document.querySelector('.compact-font-menu'));font.blur();
+        const edgeTrigger=document.querySelector('.compact-window-actions .dropdown-trigger');
+        const edgeStyles={};
+        for (const value of ['none','depressed','dropShadow','raised','outline']) {
+          edgeTrigger.click();
+          const optionLabel=locale.translation.window.subtitleTextEdge[value];
+          const selectedOption=()=>[...document.querySelectorAll('[role=option]')].find(option=>option.textContent.trim()===optionLabel);
+          await wait(()=>selectedOption());
+          selectedOption().click();
+          await wait(()=>document.querySelector('.compact-shell')?.dataset.textEdge===value);
+          const text=document.querySelector('.compact-original');
+          for (const animation of text.getAnimations()) animation.finish();
+          const style=getComputedStyle(text);
+          edgeStyles[value]=style.getPropertyValue('-webkit-text-stroke-width')+'|'+style.textShadow;
+        }
+        check(new Set(Object.values(edgeStyles)).size===5,'All five edge options render distinctly: '+JSON.stringify(edgeStyles));
         const lock=document.querySelector('.compact-lock-status');
-        check(lock.dataset.locked==='false','Compact window shows an open lock by default');
-        setLocked(true);
-        await wait(()=>lock.dataset.locked==='true');
-        check(font.disabled && document.querySelector('.compact-resize-grip').hidden,'Locked mode disables compact editing controls');
+        check(lock instanceof HTMLButtonElement,'Compact window shows a clickable open lock by default');
+        lock.click();
+        await wait(()=>document.querySelector('.compact-shell')?.dataset.locked==='true');
+        check(!document.querySelector('.compact-header, .compact-capture-button, .compact-resize-grip'),'Locked mode removes all compact controls');
+        check(!document.querySelector('.compact-original'),'Locked mode does not show a placeholder without subtitles');
         setLocked(false);
-        await wait(()=>lock.dataset.locked==='false');
+        await wait(()=>document.querySelector('.compact-lock-status'));
+        restore=document.querySelector('.compact-window-actions > button:not(.compact-close-button)');
         const capture=document.querySelector('.compact-capture-button');
         await hover(capture);const oldLabel=tooltip().textContent;setRunning(true);
         await wait(()=>tooltip()?.textContent===capture.dataset.tooltip&&tooltip().textContent!==oldLabel);
@@ -130,7 +148,7 @@ test("compact controls use themed tooltips instead of native titles", {
           await applyInterfaceScale(scale);
           const close=document.querySelector('.compact-close-button');
           await hover(close);
-          check(getComputedStyle(tooltip()).backgroundColor==='rgb(47, 52, 62)','Hints use the current dark theme');
+          check(getComputedStyle(tooltip()).backgroundColor==='rgb(48, 40, 61)','Hints use the current dark theme');
           leave(close);await wait(()=>!tooltip());
           await hover(document.querySelector('.compact-resize-grip'));
           check(tooltip().dataset.side==='top','Bottom-edge hints flip above the control');

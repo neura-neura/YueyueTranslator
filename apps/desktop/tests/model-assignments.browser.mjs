@@ -115,6 +115,10 @@ for (const width of [1100, 380]) {
         };
         try {
           await wait(() => document.querySelectorAll('.model-default-card').length === 3);
+          const mainList = () => document.querySelector('.model-assignment-list').textContent;
+          check(document.querySelectorAll('.model-assignment-item').length === 4
+            && !/visual questions|learning ai/i.test(mainList()),
+            'Only active translation and title tasks appear');
           check([...document.querySelectorAll('.model-default-card')].every(card =>
             !card.querySelector('.model-default-actions')), 'Default model cards apply changes without save buttons');
           const translationCard = () => document.querySelectorAll('.model-default-card')[1];
@@ -208,18 +212,14 @@ for (const width of [1100, 380]) {
           const asr = draft.asr;
           const textInput = () => document.querySelector('.model-default-card input');
           await fill(textInput(), 'text-two');
-          check(draft.learning_ai.model === 'text-two' && draft.conversation_titles.model === 'text-two', 'Followers update together');
+          check(draft.conversation_titles.model === 'text-two', 'The text default updates conversation titles');
           check(draft.model_defaults.translation.model === 'translation-one', 'Translation keeps its independent default');
           check(draft.translation.speaker_targets.every(target =>
             target.model === 'translation-one' && target.use_default_model),
             'Every translation target uses the shared task model');
           check(draft.asr === asr, 'Global speech recognition settings stay untouched');
-          const mainList = () => document.querySelector('.model-assignment-list').textContent;
           check(!mainList().includes('Japanese') && !mainList().includes('OCR translation targets'),
             'Target-language overrides stay collapsed in task dialogs');
-          check(document.querySelectorAll('.model-assignment-item').length === 5
-            && !mainList().includes('Question speech recognition'),
-            'Visual questions use the global speech recognition selection');
           document.querySelector('[aria-label="Edit · Subtitle translation"]').click();
           await wait(() => document.querySelector('[role=dialog]'));
           const translationDialog = document.querySelector('[role=dialog]');
@@ -256,9 +256,9 @@ for (const width of [1100, 380]) {
             'OCR translation only configures its shared task model');
           document.querySelector('[role=dialog] .api-profile-dialog-close').click();
           await wait(() => !document.querySelector('[role=dialog]'));
-          const editLearning = () => document.querySelector('[aria-label="Edit · Learning AI"]');
-          editLearning().click(); await wait(() => document.querySelector('[role=dialog]'));
-          check(document.querySelector('[role=dialog] .model-selection-dialog-heading')?.textContent === 'Learning AI', 'The model dialog renders a visible task heading');
+          const editTitles = () => document.querySelector('[aria-label="Edit · Conversation titles"]');
+          editTitles().click(); await wait(() => document.querySelector('[role=dialog]'));
+          check(document.querySelector('[role=dialog] .model-selection-dialog-heading')?.textContent === 'Conversation titles', 'The model dialog renders a visible task heading');
           const sourceRow = document.querySelector('[role=dialog] .model-selection-dialog-body > .model-source-row');
           check(sourceRow?.querySelector('h3')?.textContent === 'Model source', 'The model source label renders as a heading');
           const sourceToggle = sourceRow?.querySelector('[role=group][aria-label="Model source"]');
@@ -269,11 +269,16 @@ for (const width of [1100, 380]) {
           }
           [...sourceToggle.querySelectorAll('button')].find(button => button.textContent === 'Independent selection').click();
           await wait(() => document.querySelector('[role=dialog] input'));
-          await fill(document.querySelector('[role=dialog] input'), 'custom-learning');
+          await fill(document.querySelector('[role=dialog] input'), 'custom-titles');
           document.querySelector('[role=dialog] .primary-button').click(); await settle();
-          check(draft.learning_ai.model === 'custom-learning' && !draft.learning_ai.use_default_model, 'Tasks can override the default in the shared dialog');
+          check(draft.conversation_titles.model === 'custom-titles' && !draft.conversation_titles.use_default_model, 'Tasks can override the default in the shared dialog');
           await fill(textInput(), 'text-one');
-          check(draft.learning_ai.model === 'custom-learning' && draft.conversation_titles.model === 'text-one', 'Later default changes preserve task overrides');
+          check(draft.conversation_titles.model === 'custom-titles', 'Later default changes preserve task overrides');
+          editTitles().click();
+          await wait(() => document.querySelector('[role=dialog] .model-source-toggle button'));
+          [...document.querySelectorAll('[role=dialog] .model-source-toggle button')].find(button => button.textContent === 'Follow default').click();
+          document.querySelector('[role=dialog] .primary-button').click();
+          await wait(() => draft.conversation_titles.use_default_model);
           const textProfileTrigger = () => document.querySelectorAll('.model-default-card .dropdown-trigger')[0];
           const selectTextProfile = async (name) => {
             textProfileTrigger().click();
@@ -297,7 +302,7 @@ for (const width of [1100, 380]) {
           check(draft.conversation_titles.profile_id === 'manual'
             && draft.conversation_titles.model === 'manual-model', 'Entering a manual model commits the pending default text profile');
           check(emptyTitleSaves === 0, 'Manual model entry never saves an empty model');
-          editLearning().dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+          editTitles().dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
           await wait(() => document.querySelector('.control-tooltip'));
           check(document.querySelector('.control-tooltip').textContent === 'Change model', 'Hover uses the shared custom tooltip');
           check(!document.querySelector('.api-settings-view select, .api-settings-view [title]'), 'Model controls use custom dropdowns and hints');

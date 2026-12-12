@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
-import { Lock, LockOpen, Maximize2, MessageSquare, Mic, Pin, PinOff, Radar, ScrollText, Square, Users, X } from "lucide-react";
+import { Baseline, LockOpen, Maximize2, MessageSquare, Mic, Pin, PinOff, Radar, ScrollText, Square, Users, X } from "lucide-react";
 
 import type { LookupOrigin, SelectionTarget } from "../app/app-types";
 import type { LiveTranscription } from "../capture/types";
@@ -11,17 +11,19 @@ import { useSpeakerIdentity } from "../subtitles/speaker-state";
 import { livePartialVisible, subtitleVisible } from "../subtitles/player-history";
 import { MessageSourceIcon } from "../subtitles/components/MessageSourceIcon";
 import { selectPlayerHistory, selectPlayerPreviews } from "./player-previews";
-import { COMPACT_WINDOW_SIZE, compactLivePreview, type CompactDisplayMode } from "./compact-mode";
+import { COMPACT_TEXT_EDGES, COMPACT_WINDOW_SIZE, compactLivePreview, type CompactDisplayMode, type CompactTextEdge } from "./compact-mode";
 import { useBatchedPreview } from "../shared/hooks/streaming-preview";
 import { useDropdownMenuMotion } from "../shared/hooks/use-dropdown-menu-motion";
 import { COMPACT_FONT_SIZE, playerCaptionMinimumHeight, type CompactTextBudget } from "./compact-layout";
 import { useCompactLayout, type CompactGroup } from "./useCompactLayout";
 import { CompactBackgroundControls, CompactWindowIcon } from "./CompactBackgroundControls";
 
+import { DropdownField } from "../shared/ui/DropdownField";
+
 const EMPTY_PREVIEWS: LiveTranscription[] = [];
 const EMPTY_FILTER: readonly string[] = [];
 
-export function CompactView({ transparentBackground, onToggleBackground, backgroundOpacity, onBackgroundOpacityChange, fontSize, onFontSizeChange, locked = false, lockShortcut, alwaysOnTop = true, alwaysOnTopDisabled = false, onToggleAlwaysOnTop, subtitles, subtitleHistory, playerName, selectionTarget, playerLimit, displayMode, onToggleDisplayMode, hiddenTracks = EMPTY_FILTER, hiddenSourceLanguages = EMPTY_FILTER, onCaptionHeight, running, vrchatMuted, captureDisabled, captureReason, networkCaptureVisible = false, networkCaptureRunning = false, networkCaptureDisabled = false, onNetworkCapture, chatboxOpen, chatboxDisabled, chatboxButtonRef, onChatbox, onSelect, onCapture, onRestore, onClose, onResize }: {
+export function CompactView({ transparentBackground, onToggleBackground, backgroundOpacity, onBackgroundOpacityChange, fontSize, onFontSizeChange, locked = false, lockShortcut, onLock, textEdge = "outline", onTextEdgeChange, alwaysOnTop = true, alwaysOnTopDisabled = false, onToggleAlwaysOnTop, subtitles, subtitleHistory, playerName, selectionTarget, playerLimit, displayMode, onToggleDisplayMode, hiddenTracks = EMPTY_FILTER, hiddenSourceLanguages = EMPTY_FILTER, onCaptionHeight, running, vrchatMuted, captureDisabled, captureReason, networkCaptureVisible = false, networkCaptureRunning = false, networkCaptureDisabled = false, onNetworkCapture, chatboxOpen, chatboxDisabled, chatboxButtonRef, onChatbox, onSelect, onCapture, onRestore, onClose, onResize }: {
   transparentBackground: boolean;
   onToggleBackground: () => void;
   backgroundOpacity: number;
@@ -30,6 +32,9 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
   onFontSizeChange: (size: number) => void;
   locked?: boolean;
   lockShortcut?: string | null;
+  onLock?: () => void;
+  textEdge?: CompactTextEdge;
+  onTextEdgeChange?: (edge: CompactTextEdge) => void;
   alwaysOnTop?: boolean;
   alwaysOnTopDisabled?: boolean;
   onToggleAlwaysOnTop?: () => void;
@@ -182,8 +187,8 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
     ? t(locked ? "window.compactLocked" : "window.compactUnlocked", { shortcut: lockShortcut })
     : undefined;
   return (
-    <div className="compact-shell">
-      <header className="compact-header" data-tauri-drag-region>
+    <div className="compact-shell" data-locked={locked} data-text-edge={textEdge}>
+      {!locked && <header className="compact-header" data-tauri-drag-region>
         <div className={`compact-status ${running ? "running" : ""} ${vrchatMuted ? "muted" : ""}`} data-tooltip={statusLabel} data-tauri-drag-region>
           <i aria-hidden="true" data-tauri-drag-region />
           <span data-tauri-drag-region>{statusLabel}</span>
@@ -207,6 +212,9 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
             </button>
           )}
           <CompactFontMenu value={fontSize} onChange={onFontSizeChange} disabled={locked} />
+          {onTextEdgeChange && <DropdownField label={t("window.subtitleTextEdge.title")} icon={<Baseline size={15} />} iconOnly compact floating value={textEdge}
+            options={COMPACT_TEXT_EDGES.map((value) => ({ value, label: t(`window.subtitleTextEdge.${value}`) }))}
+            onChange={(value) => onTextEdgeChange(value as CompactTextEdge)} />}
           <CompactBackgroundControls transparentBackground={transparentBackground} onToggleBackground={onToggleBackground}
             opacity={backgroundOpacity} onOpacityChange={onBackgroundOpacityChange} />
           {onToggleAlwaysOnTop && (
@@ -222,13 +230,13 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
               <CompactWindowIcon icon={pinned ? Pin : PinOff} />
             </button>
           )}
-          {lockLabel && <span className="compact-lock-status" data-locked={locked} data-tooltip={lockLabel} role="status" aria-label={lockLabel}>
-            <CompactWindowIcon icon={locked ? Lock : LockOpen} />
-          </span>}
+          {lockLabel && <button type="button" className="compact-lock-status" data-tooltip={lockLabel} aria-label={lockLabel} onClick={onLock}>
+            <CompactWindowIcon icon={LockOpen} />
+          </button>}
           <button type="button" aria-label={t("window.restore")} data-tooltip={t("window.restore")} onClick={onRestore}><CompactWindowIcon icon={Maximize2} /></button>
           <button className="compact-close-button" type="button" aria-label={t("window.close")} data-tooltip={t("window.close")} onClick={onClose}><CompactWindowIcon icon={X} /></button>
         </div>
-      </header>
+      </header>}
       <div className="compact-body">
         <div ref={layout.contentRef} className="compact-content">
           <div ref={stackRef} className={`compact-subtitle-stack${layout.parallel ? " compact-parallel" : ""}${layout.scrollable ? " compact-scrollable" : ""}`}>
@@ -240,7 +248,7 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
                 budget={layout.parallel || index === layout.visibleGroups.length - 1 ? layout.latestBudget : undefined}
                 frozen={layout.frozen} onSelect={onSelect} />
             ))}
-            {layout.visibleGroups.length === 0 && (
+            {!locked && layout.visibleGroups.length === 0 && (
               <div className="compact-subtitle-row compact-subtitle-current">
                 <p className="compact-original">{t("live.waiting")}</p>
               </div>
@@ -258,7 +266,7 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
             </div>
           )}
         </div>
-        <div className="compact-actions">
+        {!locked && <div className="compact-actions">
           {networkCaptureVisible && onNetworkCapture && (
             <button
               className={`compact-network-button${networkCaptureRunning ? " active" : ""}`}
@@ -275,9 +283,9 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
           <button className="compact-capture-button" type="button" aria-label={captureLabel} aria-pressed={running} data-tooltip={!running && captureReason ? t(captureReason) : captureLabel} disabled={captureDisabled} onClick={onCapture}>
             {running ? <Square size={15} /> : <Mic size={16} />}
           </button>
-        </div>
+        </div>}
       </div>
-      <div hidden={locked} className="compact-resize-grip" data-tooltip={t("window.resize")} onPointerDown={(event) => {
+      {!locked && <div className="compact-resize-grip" data-tooltip={t("window.resize")} onPointerDown={(event) => {
         if (event.button !== 0 || !event.isPrimary) return;
         event.preventDefault();
         event.stopPropagation();
@@ -287,7 +295,7 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
           <circle cx="12" cy="4" r="1" /><circle cx="8" cy="8" r="1" /><circle cx="12" cy="8" r="1" />
           <circle cx="4" cy="12" r="1" /><circle cx="8" cy="12" r="1" /><circle cx="12" cy="12" r="1" />
         </svg>
-      </div>
+      </div>}
     </div>
   );
 }

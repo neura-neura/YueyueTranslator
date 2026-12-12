@@ -17,6 +17,27 @@ export const COMPACT_SCROLL_HISTORY_LIMIT = 50;
 
 export type CompactDisplayMode = "scroll" | "fixed";
 
+export const COMPACT_TEXT_EDGES = ["none", "outline", "depressed", "dropShadow", "raised"] as const;
+export type CompactTextEdge = typeof COMPACT_TEXT_EDGES[number];
+const COMPACT_TEXT_EDGE_KEY = "vrcs.compact-text-edge.v1";
+
+export function readCompactTextEdge(): CompactTextEdge {
+  try {
+    const saved = globalThis.localStorage?.getItem(COMPACT_TEXT_EDGE_KEY);
+    return COMPACT_TEXT_EDGES.find((edge) => edge === saved) ?? "outline";
+  } catch {
+    return "outline";
+  }
+}
+
+export function writeCompactTextEdge(edge: CompactTextEdge): void {
+  try {
+    globalThis.localStorage?.setItem(COMPACT_TEXT_EDGE_KEY, edge);
+  } catch {
+    // Retain the selected style for the current session.
+  }
+}
+
 export interface CompactWindowPosition {
   x: number;
   y: number;

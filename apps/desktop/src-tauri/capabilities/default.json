@@ -50,6 +50,7 @@
     "allow-update-native-labels",
     "allow-set-compact-window-topmost",
     "allow-configure-compact-lock",
+    "allow-lock-compact-window",
     "allow-resize-compact-window",
     "allow-vr-overlay-status",
     "allow-vr-overlay-retry",

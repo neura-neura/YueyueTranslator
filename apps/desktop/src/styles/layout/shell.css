@@ -150,7 +150,8 @@ body:has(.app-shell:not([hidden])):has(.window-chrome[data-maximized="true"]) > 
   flex-direction: column;
 }
 
-.workspace-settings {
+.workspace-settings,
+.workspace-glossary {
   padding-top: 24px;
   padding-bottom: 148px;
 }

@@ -21,22 +21,27 @@ test("the manual glossary saves selected captions and filters saved notes", { sk
     stdin: {
       resolveDir: join(dirname(fileURLToPath(import.meta.url)), ".."), loader: "tsx",
       contents: `
-        import React from "react";
+        import React, {useState} from "react";
         import {createRoot} from "react-dom/client";
         import i18next from "i18next";
         import {initReactI18next} from "react-i18next";
         import locale from "./src/i18n/locales/en-US.json";
-        import {ManualGlossary, useOpenGlossary} from "./src/glossary/ManualGlossary";
+        import {ManualGlossary, ManualGlossaryPage, useOpenGlossary} from "./src/glossary/ManualGlossary";
         await i18next.use(initReactI18next).init({lng:"en-US",resources:{"en-US":{translation:locale.translation}}});
-        function Fixture() {
+        function Fixture({active, onLive}) {
           const open = useOpenGlossary();
+          if (active) return <main><ManualGlossaryPage /><button id="live" onClick={onLive}>Live Subtitles</button></main>;
           return <><p className="bubble-original" lang="ja">月明かりが綺麗です。</p>
             <p className="bubble-translation" lang="es">Luz de luna.</p>
             <button id="glossary" onClick={open}>My glossary</button></>;
         }
-        createRoot(document.querySelector("#root")).render(
-          <ManualGlossary showFullWindow={async()=>true}><Fixture /></ManualGlossary>
-        );
+        function Harness() {
+          const [active, setActive] = useState(false);
+          return <ManualGlossary active={active} onNavigate={()=>setActive(true)} showFullWindow={async()=>true}>
+            <Fixture active={active} onLive={()=>setActive(false)} />
+          </ManualGlossary>;
+        }
+        createRoot(document.querySelector("#root")).render(<Harness />);
         const until = async (predicate) => {
           for (let n=0;n<100;n++) { const value=predicate(); if (value) return value; await new Promise(r=>setTimeout(r,10)); }
           throw Error("Timed out waiting for glossary UI");
@@ -64,8 +69,8 @@ test("the manual glossary saves selected captions and filters saved notes", { sk
           await until(()=>document.querySelector(".manual-glossary-list")?.textContent.includes(note));
         };
         const close = async () => {
-          document.querySelector(".api-profile-dialog-close").click();
-          await until(()=>!document.querySelector(".manual-glossary-dialog"));
+          document.querySelector("#live").click();
+          await until(()=>!document.querySelector(".manual-glossary-page"));
         };
         try {
           await until(()=>document.querySelector(".bubble-original"));
@@ -75,7 +80,9 @@ test("the manual glossary saves selected captions and filters saved notes", { sk
           await close();
           document.querySelector("#glossary").click();
           await until(()=>document.querySelectorAll(".manual-glossary-list li").length === 2);
-          change(document.querySelector(".manual-glossary-filters select"),"ja");
+          expect(document.querySelector("main .manual-glossary-page") && !document.querySelector("[role=dialog]"),"Glossary opens in the workspace");
+          document.querySelector(".manual-glossary-filters .dropdown-trigger").click();
+          (await until(()=>[...document.querySelectorAll("[role=option]")].find(option=>option.textContent.trim()==="ja"))).click();
           await until(()=>document.querySelectorAll(".manual-glossary-list li").length === 1);
           expect(document.querySelector(".manual-glossary-list li").textContent.includes("月明かり"),"Language filter");
           change(document.querySelector("input[type=search]"),"moonLIGHT");
