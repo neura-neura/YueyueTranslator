@@ -842,12 +842,12 @@ fn stop_core(app: &tauri::AppHandle) {
 }
 
 #[cfg(windows)]
-fn launch_as_administrator_enabled() -> bool {
+fn launch_as_administrator_enabled(identifier: &str) -> bool {
     let Some(app_data) = std::env::var_os("APPDATA") else {
         return false;
     };
     let path = std::path::PathBuf::from(app_data)
-        .join("app.vrcs.desktop")
+        .join(identifier)
         .join("preferences.json");
     let Ok(raw) = std::fs::read_to_string(path) else {
         return false;
@@ -871,7 +871,15 @@ pub fn run() {
             return;
         }
     };
-    let log_dir = diagnostics::desktop_log_dir();
+    let context = tauri::generate_context!();
+    let identifier = &context.config().identifier;
+    // A separately packaged build must not migrate the installed app's profile.
+    let profile_folder = if cfg!(windows) && identifier != "app.vrcs.desktop" {
+        PathBuf::from(identifier).join(".vrcs")
+    } else {
+        PathBuf::from(".vrcs")
+    };
+    let log_dir = diagnostics::desktop_log_dir(&profile_folder);
     let _logging_guard = match vrcs_core::init_tracing(Some(&log_dir)) {
         Ok(guard) => Some(guard),
         Err(error) => {
@@ -883,7 +891,7 @@ pub fn run() {
     diagnostics::install_panic_hook(diagnostic_state.clone());
 
     #[cfg(windows)]
-    if launch_as_administrator_enabled() {
+    if launch_as_administrator_enabled(identifier) {
         match player_audio_elevation::relaunch_for_startup() {
             Ok(player_audio_elevation::Outcome::Relaunching) => return,
             Ok(_) => {}
@@ -1061,7 +1069,7 @@ pub fn run() {
                 Err(error) => tracing::warn!(%error, "Tray unavailable; closing the main window will exit VRCS"),
             }
 
-            let data_dir = app.path().local_data_dir()?.join(".vrcs");
+            let data_dir = app.path().local_data_dir()?.join(&profile_folder);
             #[cfg(target_os = "linux")]
             {
                 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
@@ -1166,7 +1174,7 @@ pub fn run() {
                     }
             }
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building VRCS");
 
     app.run(|app_handle, event| {

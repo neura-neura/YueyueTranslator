@@ -50,16 +50,17 @@ pub(crate) struct FrontendErrorReport {
     component_stack: Option<String>,
 }
 
-pub(crate) fn desktop_log_dir() -> PathBuf {
+pub(crate) fn desktop_log_dir(profile_folder: &std::path::Path) -> PathBuf {
     #[cfg(target_os = "linux")]
     {
+        let _ = profile_folder;
         vrcs_core::linux_log_directory()
     }
     #[cfg(not(target_os = "linux"))]
     std::env::var("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir().join("VRCS"))
-        .join(".vrcs")
+        .join(profile_folder)
         .join("logs")
 }
 
