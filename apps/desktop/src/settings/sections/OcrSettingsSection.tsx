@@ -10,8 +10,6 @@ import { getDesktopOcrStatus, listenDesktopOcrStatus } from "../../ocr/api";
 import { applyDesktopOcrStatus, type DesktopOcrStatus } from "../../ocr/status";
 import { patchOcr } from "../vr-overlay-settings";
 import { OcrSettingsCard } from "./OcrSettingsCard";
-import { VisionSettingsCard } from "./VisionSettingsCard";
-import { patchVision } from "../vision-settings";
 import { PreferenceToggle } from "../SettingsControls";
 import { CapabilityNotice, CapabilitySection, usePlatformCapabilities } from "../../core-client/capabilities";
 import { InlineAlert } from "../../shared/ui/InlineAlert";
@@ -31,7 +29,6 @@ export function OcrSettingsSection({ vrAvailable, draft, profiles, applySettings
   const showVrSceneCaptureNotice = draft.features.vr_overlay && Boolean(desktop && !desktop.vr.scene_capture.supported);
   const vrInputEnabled = draft.features.vr_overlay && (
     (draft.features.ocr && draft.ocr.master_enabled && draft.ocr.enabled)
-    || (draft.features.visual_question_answering && draft.vision.enabled && draft.vision.vr_enabled)
   );
   useEffect(() => {
     if (!draft.features.ocr) return;
@@ -62,7 +59,7 @@ export function OcrSettingsSection({ vrAvailable, draft, profiles, applySettings
   return <div className="settings-section settings-section-active vr-overlay-section ocr-settings-section"
     id="settings-panel-vision" role="tabpanel" aria-labelledby="settings-tab-vision">
     <div className="section-heading">
-      <div><ScanEye size={18} /><h2>{t("settings.categories.vision")}</h2></div>
+      <div><ScanEye size={18} /><h2>{"OCR"}</h2></div>
       {onManageLocalModels && <button className="secondary-button" type="button" onClick={onManageLocalModels}>
         <HardDrive size={15} />{t("settings.modelAssignments.manageLocalModels")}
       </button>}
@@ -93,10 +90,7 @@ export function OcrSettingsSection({ vrAvailable, draft, profiles, applySettings
         globalGpuPreference={draft.local_inference?.gpu_preference}
         runtime={runtime} desktopStatus={desktopStatus}
         onChange={(patch) => applySettings((current) => patchOcr(current, patch))} /></div>}
-      {draft.features.visual_question_answering && <VisionSettingsCard config={draft.vision}
-        vrAvailable={vrAvailable} disabled={false}
-        hideVrSceneCaptureNotice={showVrSceneCaptureNotice}
-        onChange={(patch) => applySettings((current) => patchVision(current, patch))} />}
+
     </CapabilitySection>
   </div>;
 }

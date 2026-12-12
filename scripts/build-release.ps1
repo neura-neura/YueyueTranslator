@@ -79,7 +79,7 @@ function Write-ReleaseTauriConfig {
     $releaseConfig | Add-Member -Force -NotePropertyName "plugins" -NotePropertyValue ([PSCustomObject]@{
         updater = [PSCustomObject]@{
             pubkey = $PublicKey
-            endpoints = @("https://github.com/Dreaminko/VRCS/releases/latest/download/latest.json")
+            endpoints = @("https://github.com/neura-neura/VRCS/releases/latest/download/latest.json")
         }
     })
     $releaseConfigJson = $releaseConfig | ConvertTo-Json -Depth 10
@@ -132,7 +132,7 @@ function Invoke-ReleaseBuild {
         [Environment]::SetEnvironmentVariable("CARGO_TARGET_DIR", $previousCargoTargetDir, "Process")
     }
 
-    $desktopExecutable = Join-Path $buildTargetRoot "release\vrcs-desktop.exe"
+    $desktopExecutable = Join-Path $buildTargetRoot "release\YueyueTranslator.exe"
     if (-not (Test-Path -LiteralPath $desktopExecutable -PathType Leaf)) {
         throw "Built desktop executable not found: $desktopExecutable"
     }
@@ -180,7 +180,7 @@ function Invoke-ReleaseBuild {
     Assert-NonEmptyFile $installerSignature
 
     New-Item -ItemType Directory -Path $artifactRoot -Force | Out-Null
-    $artifactName = "VRCS-$Version-windows-x64.exe"
+    $artifactName = "YueyueTranslator-$Version-windows-x64.exe"
     $artifactPath = Join-Path $artifactRoot $artifactName
     $signaturePath = "$artifactPath.sig"
     Copy-Item -LiteralPath $installer.FullName -Destination $artifactPath -Force

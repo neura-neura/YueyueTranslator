@@ -37,11 +37,11 @@ if ($BuildDate -cnotmatch '^\d{4}-\d{2}-\d{2}$' -or
     throw 'Nightly metadata requires a matching version, build date, and full source SHA'
 }
 $tag = "nightly-$dateSuffix"
-$repository = 'Dreaminko/VRCS'
+$repository = 'neura-neura/VRCS'
 if ($env:GITHUB_REPOSITORY) { $repository = $env:GITHUB_REPOSITORY }
 $metadataName = 'nightly.json'
-$artifactName = "VRCS-$Version-windows-x64.exe"
-$installers = @(Get-ChildItem -LiteralPath $ArtifactRoot -Filter "VRCS-$Version-windows-x64*.exe" -File)
+$artifactName = "YueyueTranslator-$Version-windows-x64.exe"
+$installers = @(Get-ChildItem -LiteralPath $ArtifactRoot -Filter "YueyueTranslator-$Version-windows-x64*.exe" -File)
 if ($installers.Count -ne 1 -or $installers[0].Name -ne $artifactName -or $installers[0].Length -eq 0) {
     throw "Expected exactly one standard installer for $Version in $ArtifactRoot"
 }

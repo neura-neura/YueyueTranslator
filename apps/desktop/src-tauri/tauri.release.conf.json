@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "identifier": "app.vrcs.desktop",
+  "identifier": "app.yueyue.translator",
   "bundle": {
     "active": true,
     "targets": ["nsis"],

@@ -7,7 +7,7 @@ import projectLinks from "../../about/project-links.json";
 import { useContributors } from "../../about/useContributors";
 import { InlineAlert } from "../../shared/ui/InlineAlert";
 
-const communityLinks = ["github", "discord", "qq", "vrchat"] as const;
+const communityLinks = ["github"] as const;
 
 export function AboutSettingsSection({ version }: { version?: string }) {
   const { t } = useTranslation();
@@ -23,7 +23,8 @@ export function AboutSettingsSection({ version }: { version?: string }) {
   return (
     <div className="settings-section settings-section-active about-section" id="settings-panel-about" role="tabpanel" aria-labelledby="settings-tab-about">
       <div className="about-brand">
-        <img src="/logos/VRCS_Logo.svg" alt="VRCS" />
+        <img src="/logos/yueyue-wordmark.png" alt="月月Translator (Formerly Yueyue Translator)" />
+        <h2>月月Translator <small>(Formerly Yueyue Translator)</small></h2>
         {version && <span>{t("settings.about.version", { version })}</span>}
       </div>
 

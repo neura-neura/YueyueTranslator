@@ -10,10 +10,10 @@ use tauri_plugin_store::StoreExt;
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 const STABLE_ENDPOINT: &str =
-    "https://github.com/Dreaminko/VRCS/releases/latest/download/latest.json";
-const RELEASE_PAGE_URL: &str = "https://github.com/Dreaminko/VRCS/releases/latest";
+    "https://github.com/neura-neura/VRCS/releases/latest/download/latest.json";
+const RELEASE_PAGE_URL: &str = "https://github.com/neura-neura/VRCS/releases/latest";
 const NIGHTLY_ENDPOINT: &str =
-    "https://raw.githubusercontent.com/Dreaminko/VRCS/nightly-updates/nightly.json";
+    "https://raw.githubusercontent.com/neura-neura/VRCS/personal-nightly-updates/nightly.json";
 const NIGHTLY_PREFERENCE: &str = "receiveNightlyUpdates";
 const UPDATE_TIMEOUT: Duration = Duration::from_secs(12);
 const DOWNLOAD_CONNECT_TIMEOUT: Duration = Duration::from_secs(12);
@@ -167,7 +167,7 @@ fn release_tag_for(channel: UpdateChannel, version: &str) -> Option<String> {
 
 fn release_url_for(channel: UpdateChannel, version: &str) -> String {
     match release_tag_for(channel, version) {
-        Some(tag) => format!("https://github.com/Dreaminko/VRCS/releases/tag/{tag}"),
+        Some(tag) => format!("https://github.com/neura-neura/VRCS/releases/tag/{tag}"),
         None => RELEASE_PAGE_URL.to_owned(),
     }
 }
@@ -620,7 +620,7 @@ mod tests {
         );
         assert_eq!(
             release_url_for(UpdateChannel::Stable, "0.4.1"),
-            "https://github.com/Dreaminko/VRCS/releases/tag/0.4.1"
+            "https://github.com/neura-neura/VRCS/releases/tag/0.4.1"
         );
         assert_eq!(
             release_tag_for(UpdateChannel::Nightly, "0.4.1-nightly.20261124").as_deref(),
@@ -628,7 +628,7 @@ mod tests {
         );
         assert_eq!(
             release_url_for(UpdateChannel::Nightly, "0.4.1-nightly.20261124"),
-            "https://github.com/Dreaminko/VRCS/releases/tag/nightly-20261124"
+            "https://github.com/neura-neura/VRCS/releases/tag/nightly-20261124"
         );
         assert_eq!(
             release_tag_for(UpdateChannel::Nightly, "0.4.1-beta.1"),

@@ -19,6 +19,7 @@ use crate::unitext::UniTextDispatcher;
 use crate::{asr, smart_turn, vad};
 
 pub(crate) struct ConfigRuntime {
+    pub(crate) personal_translator: bool,
     pub(crate) features_tx: watch::Sender<crate::config::FeatureConfig>,
     pub(crate) vision_config_tx: watch::Sender<crate::config::VisionConfig>,
     pub(crate) config_changed: watch::Sender<u64>,
@@ -37,6 +38,7 @@ pub(crate) struct ConfigRuntime {
 }
 
 pub(crate) struct ConfigRuntimeInput {
+    pub(crate) personal_translator: bool,
     pub(crate) config_path: PathBuf,
     pub(crate) model_directory: PathBuf,
     pub(crate) asr_model_dir_override: Option<PathBuf>,
@@ -55,6 +57,7 @@ impl ConfigRuntime {
             input.config.local_inference.gpu_preference.clone(),
         ));
         Self {
+            personal_translator: input.personal_translator,
             features_tx: watch::channel(input.config.features.clone()).0,
             vision_config_tx: watch::channel(
                 crate::config::apply_feature_gates(&input.config).vision,

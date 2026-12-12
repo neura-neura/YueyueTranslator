@@ -6,7 +6,6 @@ import { compactFontMetrics, COMPACT_LAYOUT } from "../shell/compact-layout";
 import { COMPACT_WINDOW_MAX_HEIGHT } from "../shell/compact-mode";
 import { NATIVE_APP } from "./app-environment";
 import { prefersReducedMotion } from "./app-motion";
-import { SelectionToolOverlays } from "./SelectionToolOverlays";
 import type { AppWorkspace } from "./useAppWorkspace";
 import "../styles/compact.css";
 
@@ -38,7 +37,6 @@ export function CompactEntry({
   capture,
   settings,
   selection,
-  learning,
   playerDisplay,
   chatbox,
   providers,
@@ -48,7 +46,6 @@ export function CompactEntry({
   capture: AppWorkspace["capture"];
   settings: AppWorkspace["settings"];
   selection: AppWorkspace["selection"];
-  learning: AppWorkspace["learning"];
   playerDisplay: AppWorkspace["playerDisplay"];
   chatbox: AppWorkspace["chatbox"];
   providers: AppWorkspace["providers"];
@@ -383,12 +380,6 @@ export function CompactEntry({
           </div>
         </div>
       )}
-      <SelectionToolOverlays
-        selection={selection}
-        learning={learning}
-        ankiEnabled={Boolean(settings.value?.features.anki && settings.value.anki.enabled)}
-        compact
-      />
       {runtime.error && (
         <div className="compact-error-banner">
           <ErrorBanner

@@ -16,9 +16,8 @@ import type { UiLanguagePreference } from "../app/ui-language";
 import { changeUiLanguage, currentUiLanguagePreference } from "../i18n";
 import type { AudioDevice } from "../capture/types";
 import type { Health } from "../core-client/types";
-import { areFeatureSettingsEqual } from "../settings/feature-presets";
 import { InlineAlert } from "../shared/ui/InlineAlert";
-import type { FeatureSettings, Settings } from "../settings/types";
+import type { Settings } from "../settings/types";
 import { useOnboardingAudio } from "./hooks/useOnboardingAudio";
 import { useOnboardingMicrophone } from "./hooks/useOnboardingMicrophone";
 import { useOnboardingRecognition } from "./hooks/useOnboardingRecognition";
@@ -74,8 +73,6 @@ export function OnboardingWizard({
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
   const exitTimerRef = useRef<number | null>(null);
-  const [featureBusy, setFeatureBusy] = useState(false);
-  const [pendingFeatures, setPendingFeatures] = useState<FeatureSettings | null>(null);
   const [languagePreference, setLanguagePreference] = useState<UiLanguagePreference>(
     currentUiLanguagePreference,
   );
@@ -150,35 +147,12 @@ export function OnboardingWizard({
     showError,
   });
   const operationBusy = busy
-    || featureBusy
     || recognition.busy
     || audio.busy
     || microphone.operationBusy
     || recognition.saveBusy
     || recognition.apiProfiles.busy !== null;
 
-  const updateFeatures = async (
-    updater: (current: FeatureSettings) => FeatureSettings,
-  ): Promise<boolean> => {
-    if (operationBusy) return false;
-    const nextPreview = updater(settings.features);
-    if (areFeatureSettingsEqual(settings.features, nextPreview)) return true;
-    setFeatureBusy(true);
-    setPendingFeatures(nextPreview);
-    clearMessage();
-    try {
-      await (onUpdateSettings
-        ? onUpdateSettings((current) => ({ ...current, features: updater(current.features) }))
-        : onSave({ ...settings, features: updater(settings.features) }));
-      return true;
-    } catch (reason) {
-      showError(reason, "errors.settings.apply");
-      return false;
-    } finally {
-      setPendingFeatures(null);
-      setFeatureBusy(false);
-    }
-  };
 
   const stepItems = useMemo(() => [
     { icon: <Sparkles size={16} />, label: t("onboarding.steps.welcome") },
@@ -305,7 +279,8 @@ export function OnboardingWizard({
       >
         <aside className="onboarding-sidebar">
           <div className="onboarding-brand">
-            <img src="/logos/VRCS_Logo.svg" alt="VRCS" />
+            <img src="/logos/yueyue-wordmark.png" alt="" />
+            <strong>月月Translator</strong>
           </div>
           <ol className="onboarding-progress">
             {stepItems.map((item, index) => (
@@ -340,8 +315,6 @@ export function OnboardingWizard({
                 playerId={playerId}
                 onChangePlayerId={setPlayerId}
                 onCommitPlayerId={() => void commitPlayerId()}
-                features={pendingFeatures ?? settings.features}
-                onUpdateFeatures={updateFeatures}
                 downloadSource={settings.storage.model_download_source}
                 onUpdateDownloadSource={(source) => void audio.updateSettings((current) => ({
                   ...current, storage: { ...current.storage, model_download_source: source },

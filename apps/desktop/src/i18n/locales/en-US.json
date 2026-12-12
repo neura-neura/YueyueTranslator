@@ -6,6 +6,24 @@
     "status": "complete"
   },
   "translation": {
+    "personalGlossary": {
+      "title": "My glossary",
+      "fromSelection": "Add to glossary",
+      "term": "Word or phrase",
+      "language": "Language",
+      "note": "Meaning or note",
+      "search": "Search words and notes",
+      "allLanguages": "All languages",
+      "unknownLanguage": "Unknown",
+      "add": "Add entry",
+      "edit": "Edit",
+      "remove": "Delete",
+      "confirmDelete": "Delete “{{term}}”?",
+      "empty": "You haven’t saved any words or phrases yet.",
+      "noResults": "No matching entries.",
+      "loadError": "Could not load your glossary.",
+      "saveError": "Could not save your glossary."
+    },
     "platform": {
       "audio_unavailable": "Audio capture is not implemented for this platform yet.",
       "application_audio_unavailable": "Application-only capture is unavailable. System output is a separate option; it is never selected automatically.",
@@ -14,7 +32,7 @@
       "local_translation_unavailable": "Local PLaMo translation is unavailable on this platform or is not running. Saved model bindings are preserved; choose a cloud profile explicitly if needed.",
       "local_llama_unavailable": "Custom local GGUF models are unavailable on this platform. Saved model bindings are preserved; choose a cloud profile explicitly if needed.",
       "network_capture_unsupported": "This platform does not support experimental player audio or Chatbox network reception. OSC Chatbox sending is independent and remains available.",
-      "network_helper_missing": "System network capture authorization is unavailable. Install the VRCS system package (/usr/bin/vrcs-desktop) with polkit before enabling player audio or Chatbox network reception.",
+      "network_helper_missing": "System network capture authorization is unavailable. Install the 月月Translator system package (/usr/bin/vrcs-desktop) with polkit before enabling player audio or Chatbox network reception.",
       "windows_only": "This option is only available on Windows.",
       "directml_unsupported": "DirectML is only supported on Windows. Use CPU for local OCR on Linux.",
       "vr_unavailable": "Linux VR subtitles and controller input are not implemented yet. Desktop subtitles remain available.",
@@ -91,7 +109,7 @@
       "update": "Update"
     },
     "diagnostics": {
-      "fatalTitle": "VRCS encountered an unexpected error",
+      "fatalTitle": "月月Translator encountered an unexpected error",
       "fatalDescription": "The error was saved locally. Reload the interface or open the log folder for details.",
       "reportId": "Report ID: {{id}}",
       "openLogs": "Open log folder",
@@ -194,8 +212,8 @@
     },
     "native": {
       "tray": {
-        "show": "Show VRCS",
-        "quit": "Quit VRCS"
+        "show": "Show 月月Translator",
+        "quit": "Quit 月月Translator"
       }
     },
     "window": {
@@ -280,10 +298,10 @@
         "title": "Start VRChat network capture",
         "intro": "Per-player voice and Chatbox share an experimental network capture session. Read the requirements and risks before continuing.",
         "principleTitle": "How it works",
-        "principle": "VRCS passively receives local VRChat network traffic through native Windows interfaces. After the first world loads following login, it attempts to recover and verify the network key from the local pagefile. Voice is decoded into separate PCM tracks only when enabled; Chatbox text goes directly to subtitles and text translation.",
-        "paging": "To obtain the key, VRCS asks Windows to page out some game memory pages to the pagefile on disk, then attempts to extract the key from it. This may briefly pause the game.",
+        "principle": "月月Translator passively receives local VRChat network traffic through native Windows interfaces. After the first world loads following login, it attempts to recover and verify the network key from the local pagefile. Voice is decoded into separate PCM tracks only when enabled; Chatbox text goes directly to subtitles and text translation.",
+        "paging": "To obtain the key, 月月Translator asks Windows to page out some game memory pages to the pagefile on disk, then attempts to extract the key from it. This may briefly pause the game.",
         "privacyTitle": "Audio and data handling",
-        "privacy": "Enabled voice tracks go to the configured recognition and translation services. Received Chatbox text goes to the configured text translation service when translation is requested. Cloud services receive this data and concurrent requests may increase charges. VRCS does not save raw audio or session keys to disk; text, translations and player display names are saved in history. Voice tracks do not apply in-game distance attenuation, volume or mute filtering.",
+        "privacy": "Enabled voice tracks go to the configured recognition and translation services. Received Chatbox text goes to the configured text translation service when translation is requested. Cloud services receive this data and concurrent requests may increase charges. 月月Translator does not save raw audio or session keys to disk; text, translations and player display names are saved in history. Voice tracks do not apply in-game distance attenuation, volume or mute filtering.",
         "privacyConsent": "Inform all participants, obtain their consent and follow applicable privacy requirements. Do not use this feature for nonconsensual monitoring, harassment or infringement.",
         "disclaimerTitle": "Experimental feature disclaimer",
         "disclaimer": "This experimental feature is provided as is, without guarantees of accuracy, stability or fitness. Packets, names or recognition results may be missing or incorrect. To the extent permitted by applicable law, developers are not liable for account penalties, data loss, system instability or other losses arising from its use. Follow the terms and licenses of third-party services and resources. If you disagree, cancel and stop using this feature.",
@@ -299,14 +317,14 @@
           "title": "Start VRChat network capture",
           "intro": "Per-player voice and Chatbox share an experimental Linux network capture session. Read the requirements and risks carefully before continuing.",
           "principleTitle": "How it works",
-          "principle": "The main VRCS app runs with normal user privileges. Once a VRChat process is detected, VRCS starts a session-scoped network helper through system polkit (pkexec) to passively receive local VRChat traffic using a kernel packet filter. After the first world finishes loading following login, the helper performs a read-only scan of VRChat process memory (/proc/<pid>/mem) to recover and verify the network session key. Voice is decoded into separate PCM tracks via the system Opus library only when enabled; Chatbox text goes directly to subtitles and text translation.",
-          "privileges": "This feature requires the root-installed VRCS system package (/usr/bin/vrcs-desktop and its polkit policy), a running polkit authentication agent in your desktop session, and kernel.yama.ptrace_scope not set to 3. After startup, the helper drops to your user account, permanently drops packet-capture capabilities once its filter is locked, retains only CAP_SYS_PTRACE for key scanning, and exits automatically when capture stops, VRCS closes, or the game exits.",
+          "principle": "The main 月月Translator app runs with normal user privileges. Once a VRChat process is detected, 月月Translator starts a session-scoped network helper through system polkit (pkexec) to passively receive local VRChat traffic using a kernel packet filter. After the first world finishes loading following login, the helper performs a read-only scan of VRChat process memory (/proc/<pid>/mem) to recover and verify the network session key. Voice is decoded into separate PCM tracks via the system Opus library only when enabled; Chatbox text goes directly to subtitles and text translation.",
+          "privileges": "This feature requires the root-installed 月月Translator system package (/usr/bin/vrcs-desktop and its polkit policy), a running polkit authentication agent in your desktop session, and kernel.yama.ptrace_scope not set to 3. After startup, the helper drops to your user account, permanently drops packet-capture capabilities once its filter is locked, retains only CAP_SYS_PTRACE for key scanning, and exits automatically when capture stops, 月月Translator closes, or the game exits.",
           "termsTitle": "Service terms and account risks",
           "terms": "Capturing, decrypting or processing VRChat voice and room traffic may violate VRChat terms of service and may lead to account restrictions or bans. Review the applicable rules and decide whether to accept these risks.",
           "anticheatTitle": "Anti-cheat and compatibility",
           "anticheat": "The Linux network helper directly reads VRChat (Wine/Proton) process memory in read-only mode through /proc using CAP_SYS_PTRACE. Although this tool does not modify game memory or game files and does not inject code into the game, directly reading game process memory and using third-party tools carry an elevated risk of being flagged as abnormal by Easy Anti-Cheat (EAC). Distribution differences, kernel security policies, or Proton updates may also break capture. This project does not guarantee account safety or ongoing compatibility.",
           "privacyTitle": "Audio and data handling",
-          "privacy": "Enabled voice tracks go to the configured recognition and translation services. Received Chatbox text goes to the configured text translation service when translation is requested. Cloud services receive this data and concurrent requests may increase charges. The helper disables core dumps and clears scan buffers after use; the main app never receives raw process memory, and VRCS does not save raw audio or session keys to disk. Text, translations and player display names are saved in history. Voice tracks do not apply in-game distance attenuation, volume or mute filtering.",
+          "privacy": "Enabled voice tracks go to the configured recognition and translation services. Received Chatbox text goes to the configured text translation service when translation is requested. Cloud services receive this data and concurrent requests may increase charges. The helper disables core dumps and clears scan buffers after use; the main app never receives raw process memory, and 月月Translator does not save raw audio or session keys to disk. Text, translations and player display names are saved in history. Voice tracks do not apply in-game distance attenuation, volume or mute filtering.",
           "privacyConsent": "Inform all participants, obtain their consent and follow applicable privacy requirements. Do not use this feature for nonconsensual monitoring, harassment or infringement.",
           "disclaimerTitle": "Experimental feature disclaimer",
           "disclaimer": "Linux network capture is an experimental adaptation provided as is, without guarantees of accuracy, stability, compatibility or fitness. Authorization failures, dropped packets, delays, missing names or recognition errors may occur due to system configuration, security policies or game updates. To the extent permitted by applicable law, developers are not liable for account penalties, data loss, system instability or other losses arising from its use. Follow the terms and licenses of third-party services and resources. If you disagree, cancel and stop using this feature.",
@@ -317,7 +335,7 @@
       },
       "vrchat": {
         "title": "VRChat is not running",
-        "description": "VRCS can continue listening, but game audio may not be available until VRChat starts."
+        "description": "月月Translator can continue listening, but game audio may not be available until VRChat starts."
       }
     },
     "conversations": {
@@ -401,7 +419,7 @@
         "groups": "People list",
         "historySaved": "History",
         "processingUnavailable": "Distance filtering requires per-player audio or Chatbox capture; view priority requires per-player audio and a connected Core.",
-        "unavailable": "Open the main VRCS window to use these settings.",
+        "unavailable": "Open the main 月月Translator window to use these settings.",
         "savedSelection": "Saved selection",
         "userIdPending": "Waiting for player user ID before selection",
         "proximityOff": "Off",
@@ -855,7 +873,7 @@
       "later": "Later",
       "skipVersion": "Skip this version",
       "versionSkipped": "Version skipped",
-      "restartNotice": "VRCS will close and restart automatically after installing.",
+      "restartNotice": "月月Translator will close and restart automatically after installing.",
       "noNotes": "No release notes were provided for this version. Open the GitHub release page for details.",
       "loadingNotes": "Loading release notes…",
       "notesLanguage": "Release notes language",
@@ -873,7 +891,7 @@
         "ready": "Ready to check for updates.",
         "unavailable": "Updates are unavailable in this development build.",
         "checking": "Checking for updates…",
-        "upToDate": "VRCS is up to date.",
+        "upToDate": "月月Translator is up to date.",
         "available": "Version {{version}} ({{channel}}) is ready to download.",
         "downloading": "Downloading update…",
         "installing": "Installing update…",
@@ -897,7 +915,7 @@
     "settings": {
       "downloads": {
         "source": "Download source",
-        "sourceDescription": "Choose where VRCS downloads local models, runtimes, and app updates.",
+        "sourceDescription": "Choose where 月月Translator downloads local models, runtimes, and app updates.",
         "auto": "Automatic",
         "official": "Official source",
         "mirror": "Mirror source"
@@ -1004,7 +1022,7 @@
         "displayTab": "Display",
         "languageTab": "Languages",
         "oscHint": "Enable OSC in VRChat as well. Set the port in the desktop app.",
-        "title": "VRCS Quick Settings",
+        "title": "月月Translator Quick Settings",
         "subtitle": "Adjust common display options inside SteamVR",
         "master": "VR Overlay",
         "headset": "Headset subtitles",
@@ -1432,7 +1450,7 @@
               "description": "Allow MCP clients to start/stop standard capture, start new conversations, and apply language presets."
             },
             "allow_settings_write": {
-              "title": "Modify VRCS settings",
+              "title": "Modify 月月Translator settings",
               "description": "Allow MCP clients to commit settings changes via protected merge patches."
             }
           },
@@ -1557,7 +1575,7 @@
           "local": "Local",
           "subscription": "Subscription"
         },
-        "localGlossaryDetail": "Stored in the current VRCS settings",
+        "localGlossaryDetail": "Stored in the current 月月Translator settings",
         "glossaryEntryCount": "{{count}} entries",
         "glossaryEntriesOmitted": "{{count}} more entries were omitted by the total limit",
         "glossaryStates": {
@@ -1577,7 +1595,7 @@
         "moveGlossaryDown": "Move glossary {{name}} down",
         "confirmDeleteGlossary": "Delete glossary “{{name}}”?",
         "noGlossaries": "No glossaries yet",
-        "noGlossariesHint": "Add a local glossary or subscribe to a public VRCS glossary JSON file.",
+        "noGlossariesHint": "Add a local glossary or subscribe to a public 月月Translator glossary JSON file.",
         "glossaryName": "Name",
         "glossaryNamePlaceholder": "For example: Common VRChat terms",
         "glossaryUrl": "Subscription URL",
@@ -1646,7 +1664,7 @@
           "duplicateSource": "Row {{row}} duplicates the source term “{{source}}”.",
           "urlRequired": "Enter a subscription URL.",
           "urlInvalid": "Enter an HTTPS URL or an HTTP URL on a loopback address.",
-          "importInvalid": "The file is not valid VRCS glossary JSON."
+          "importInvalid": "The file is not valid 月月Translator glossary JSON."
         }
       },
       "apiManagement": {
@@ -1886,19 +1904,19 @@
           "enabled": "Memory compression is on",
           "disabled": "Memory compression is off",
           "desktopOnly": "Manage memory compression in the Windows desktop version of VRCS.",
-          "authorization": "Reading the status requires administrator privileges. After authorization, VRCS reopens and continues checking without starting audio capture.",
+          "authorization": "Reading the status requires administrator privileges. After authorization, 月月Translator reopens and continues checking without starting audio capture.",
           "authorize": "Authorize and check",
           "refresh": "Check again",
           "disable": "Turn off",
           "enable": "Restore compression",
           "disableTitle": "Turn off Windows memory compression?",
           "enableTitle": "Restore Windows memory compression?",
-          "disableImpact": "This changes Windows memory management for the entire computer and pauses current transcription. Turning it off may increase physical memory use and disk paging under memory pressure, affecting other apps. The setting persists after VRCS exits. You can restore compression here at any time.",
+          "disableImpact": "This changes Windows memory management for the entire computer and pauses current transcription. Turning it off may increase physical memory use and disk paging under memory pressure, affecting other apps. The setting persists after 月月Translator exits. You can restore compression here at any time.",
           "enableImpact": "This enables Windows memory compression for the whole computer and pauses capture. VRChat network capture will not meet its requirements until memory compression is disabled again and the computer restarts.",
-          "confirmRestart": "Save your work and restart the computer after changing this setting. VRCS verifies the setting and keeps a restart reminder; it will not restart the computer for you.",
+          "confirmRestart": "Save your work and restart the computer after changing this setting. 月月Translator verifies the setting and keeps a restart reminder; it will not restart the computer for you.",
           "confirmDisable": "Confirm turn off",
           "confirmEnable": "Confirm restore",
-          "restart": "Memory compression settings were updated. Save your work and restart the computer to fully apply the change. Restarting only VRCS does not complete this step.",
+          "restart": "Memory compression settings were updated. Save your work and restart the computer to fully apply the change. Restarting only 月月Translator does not complete this step.",
           "pauseFailed": "Current transcription could not be paused. Memory compression was not changed."
         },
         "players": {
@@ -2163,7 +2181,7 @@
       },
       "capture": {
         "openTranslation": "Open translation settings",
-        "unsupported": "VRChat network capture is unavailable in this build. Windows uses the desktop app; Linux x86_64 requires the system VRCS installation (/usr/bin/vrcs-desktop) with polkit.",
+        "unsupported": "VRChat network capture is unavailable in this build. Windows uses the desktop app; Linux x86_64 requires the system 月月Translator installation (/usr/bin/vrcs-desktop) with polkit.",
         "networkTitle": "VRChat network capture",
         "networkEnable": "Enable VRChat network capture",
         "networkRequired": "Enable VRChat network capture in Capture settings before using Chatbox capture or separate player audio tracks.",
@@ -2250,10 +2268,10 @@
         "loadAction": "Load model",
         "testSuccess": "Responded in {{ms}} ms on {{device}}: {{output}}",
         "deleteTitle": "Remove custom local model",
-        "confirmDelete": "Remove \"{{name}}\" from VRCS? Your local GGUF files on disk will not be deleted.",
+        "confirmDelete": "Remove \"{{name}}\" from 月月Translator? Your local GGUF files on disk will not be deleted.",
         "importTitle": "Import GGUF model",
         "editTitle": "Edit GGUF model",
-        "referenceNote": "VRCS references your .gguf files in place without copying them. Keep the files accessible at their original paths.",
+        "referenceNote": "月月Translator references your .gguf files in place without copying them. Keep the files accessible at their original paths.",
         "modelFile": "Model GGUF file",
         "modelFilePlaceholder": "Path to .gguf file (or first shard)",
         "browse": "Browse…",
@@ -2321,11 +2339,11 @@
         "complete": "Finish"
       },
       "welcome": {
-        "title": "Welcome to VRCS",
+        "title": "Welcome to 月月Translator",
         "description": "Take a few minutes to configure recognition and audio. You can then get live subtitles from VRChat or system audio.",
-        "playerIdDescription": "Optional. Used by VRCS for player ID-related features.",
+        "playerIdDescription": "Optional. Used by 月月Translator for player ID-related features.",
         "privacyTitle": "Local first",
-        "privacyDescription": "VRCS does not save raw audio. Cloud recognition sends only detected speech segments.",
+        "privacyDescription": "月月Translator does not save raw audio. Cloud recognition sends only detected speech segments.",
         "realtimeTitle": "Live subtitles",
         "realtimeDescription": "Capture system output, VRChat process audio, and your microphone.",
         "featureModeTitle": "Feature mode",
@@ -2364,10 +2382,10 @@
       },
       "microphone": {
         "disabledTitle": "The microphone is disabled",
-        "disabledDescription": "VRCS will transcribe only other voices. You can enable the microphone later in Settings → Capture.",
+        "disabledDescription": "月月Translator will transcribe only other voices. You can enable the microphone later in Settings → Capture.",
         "description": "The test measures input level only. It does not recognize speech, create subtitles, or save recordings. Set the threshold so quiet input stays inactive and normal speech triggers reliably.",
         "autoTitle": "Guided calibration",
-        "autoDescription": "Stay quiet after starting. When the prompt changes, speak one complete sentence at a normal volume. VRCS will calculate a suggested threshold.",
+        "autoDescription": "Stay quiet after starting. When the prompt changes, speak one complete sentence at a normal volume. 月月Translator will calculate a suggested threshold.",
         "result": "Noise {{noise}} dBFS · Speech {{speech}} dBFS · Suggested {{threshold}} dBFS",
         "phase": {
           "idle": "Ready to calibrate",
@@ -2454,7 +2472,7 @@
       "osc": {
         "disabled": "OSC is disabled.",
         "blocked_vrchat_muted": "VRChat is muted, so the message was not sent.",
-        "blocked_mute_unknown": "VRCS is checking the VRChat mute state. Try again shortly.",
+        "blocked_mute_unknown": "月月Translator is checking the VRChat mute state. Try again shortly.",
         "queue_full": "The OSC send queue is full. Try again shortly.",
         "send_timeout": "The OSC send timed out.",
         "send_cancelled": "The OSC settings changed, so the send was cancelled.",
@@ -2571,7 +2589,7 @@
         "output_length_exceeded": "The LLM response exceeded the maximum allowed length."
       },
       "http": {
-        "unexpected_response": "VRCS Core returned an unexpected error response ({{status}})."
+        "unexpected_response": "月月Translator Core returned an unexpected error response ({{status}})."
       },
       "vision": {
         "test_failed": "The visual question answering test failed."
@@ -2583,8 +2601,8 @@
         "init_failed": "Could not initialize voice activity detection."
       },
       "core": {
-        "initialize": "Could not initialize VRCS Core.",
-        "connect": "Could not connect to VRCS Core."
+        "initialize": "Could not initialize 月月Translator Core.",
+        "connect": "Could not connect to 月月Translator Core."
       },
       "credentials": {
         "not_set": "No API key is stored yet.",
@@ -2615,10 +2633,10 @@
         "permission_denied": "Audio access was denied. Allow microphone or audio access in the system permissions and approve any authorization prompt.",
         "unsupported_format": "The audio device could not provide the required capture format. Choose another device or check the system audio format settings.",
         "process_loopback_unavailable": "VRChat-only audio capture is unavailable. Use Windows 11 or Windows 10 build 20348 or later, or select System output.",
-        "com_initialization_failed": "Windows audio initialization failed. Restart VRCS; if the problem continues, restart Windows.",
+        "com_initialization_failed": "Windows audio initialization failed. Restart 月月Translator; if the problem continues, restart Windows.",
         "start_timeout": "The audio stream did not become ready in time. Wait for device switching to finish, reconnect the device, and try again.",
-        "start_thread_failed": "VRCS could not create the audio capture worker. Close other applications or restart VRCS.",
-        "start_task_failed": "The audio startup task stopped unexpectedly. Restart VRCS and check the diagnostic detail.",
+        "start_thread_failed": "月月Translator could not create the audio capture worker. Close other applications or restart VRCS.",
+        "start_task_failed": "The audio startup task stopped unexpectedly. Restart 月月Translator and check the diagnostic detail.",
         "unsupported_platform": "Audio capture is unavailable on this platform.",
         "unavailable": "Audio capture failed. Rescan devices, select another audio source, and check the system audio settings.",
         "diagnostic_detail": "Diagnostic detail: {{detail}}",

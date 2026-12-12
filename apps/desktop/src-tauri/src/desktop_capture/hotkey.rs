@@ -16,7 +16,6 @@ use windows_sys::Win32::{
 #[derive(Clone, Copy, Debug)]
 pub enum Action {
     Ocr,
-    Vision(u64),
     CompactLock,
 }
 
@@ -24,7 +23,6 @@ impl Action {
     fn error(self, code: &str) -> String {
         let prefix = match self {
             Self::Ocr => "desktop_ocr",
-            Self::Vision(_) => "desktop_vision",
             Self::CompactLock => "compact_lock",
         };
         format!("{prefix}.{code}")
@@ -35,9 +33,6 @@ impl Action {
             Self::Ocr => app
                 .state::<crate::desktop_ocr::Manager>()
                 .shortcut_error(error),
-            Self::Vision(lifecycle) => app
-                .state::<crate::desktop_vision::Manager>()
-                .shortcut_error_for(lifecycle, error),
             Self::CompactLock => {}
         }
     }
@@ -47,14 +42,6 @@ impl Action {
             Self::Ocr => {
                 if let Err(error) = app.state::<crate::desktop_ocr::Manager>().scan() {
                     tracing::warn!(%error, "Desktop OCR shortcut trigger failed");
-                }
-            }
-            Self::Vision(lifecycle) => {
-                if let Err(error) = app
-                    .state::<crate::desktop_vision::Manager>()
-                    .capture_for(lifecycle)
-                {
-                    tracing::warn!(%error, "Desktop vision shortcut trigger failed");
                 }
             }
             Self::CompactLock => crate::compact_lock::toggle(app),

@@ -1,11 +1,11 @@
 import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Eye, GraduationCap, MessageSquare, MessageSquarePlus, Mic, Radar, Shrink, SlidersHorizontal, Square } from "lucide-react";
+import { BookOpenText, MessageSquare, MessageSquarePlus, Mic, Radar, Shrink, SlidersHorizontal, Square } from "lucide-react";
 
+import { useOpenGlossary } from "../glossary/ManualGlossary";
 import type { Page } from "../app/app-types";
 
 export function BottomDock({
-  learningAvailable,
   chatboxAvailable,
   page,
   running,
@@ -23,11 +23,8 @@ export function BottomDock({
   onChatbox,
   onCapture,
   onNetworkCapture,
-  onVision,
-  visionDisabled,
   updateAvailable = false,
 }: {
-  learningAvailable: boolean;
   chatboxAvailable: boolean;
   page: Page;
   running: boolean;
@@ -50,11 +47,12 @@ export function BottomDock({
   updateAvailable?: boolean;
 }) {
   const { t } = useTranslation();
+  const openGlossary = useOpenGlossary();
   const networkLabel = t(networkCaptureRunning ? "capture.networkStop" : "capture.networkStart");
   return (
     <nav className={`bottom-dock ${chatboxOpen ? "chatbox-open" : ""}`} aria-label={t("navigation.main")}>
       <DockButton label={t("navigation.live")} active={page === "live"} onClick={() => onPageChange("live")}><MessageSquare /></DockButton>
-      {learningAvailable && <DockButton label={t("navigation.learning")} active={page === "learning"} onIntent={() => onPageIntent?.("learning")} onClick={() => onPageChange("learning")}><GraduationCap /></DockButton>}
+      <DockButton label={t("personalGlossary.title")} onClick={openGlossary}><BookOpenText /></DockButton>
       <DockButton label={t("navigation.settings")} active={page === "settings"} badge={updateAvailable} onIntent={() => onPageIntent?.("settings")} onClick={() => onPageChange("settings")}><SlidersHorizontal /></DockButton>
       <i className="dock-divider" aria-hidden="true" />
       <DockButton label={t("navigation.compact")} tonal onClick={onCompact}><Shrink /></DockButton>
@@ -66,7 +64,6 @@ export function BottomDock({
         expanded={chatboxOpen}
         onClick={onChatbox}
       ><MessageSquarePlus /></DockButton>}
-      {onVision && <DockButton label={t("visionWindow.title")} disabled={visionDisabled} onClick={onVision}><Eye /></DockButton>}
       {networkCaptureVisible && onNetworkCapture && (
         <DockButton
           label={networkLabel}

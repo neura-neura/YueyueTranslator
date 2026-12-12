@@ -15,7 +15,7 @@ const corePattern = '(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)';
 const stablePattern = new RegExp(`^${corePattern}$`);
 const nightlyPattern = new RegExp(`^${corePattern}-nightly\\.([0-9]{8})$`);
 const mainRef = 'refs/heads/main';
-const updateRef = 'heads/nightly-updates';
+const updateRef = 'heads/personal-nightly-updates';
 const manifestName = 'nightly.json';
 const platformKey = 'windows-x86_64-standard';
 
@@ -128,7 +128,7 @@ export function buildNightlyNotes({
   sha,
   commits = [],
   baseRef,
-  repository = env.GITHUB_REPOSITORY || 'Dreaminko/VRCS',
+  repository = env.GITHUB_REPOSITORY || 'neura-neura/VRCS',
 }) {
   const shortSha = typeof sha === 'string' && sha ? sha.slice(0, 7) : '';
   const heading = shortSha
@@ -238,7 +238,7 @@ async function detect() {
 }
 
 function installerName(version) {
-  return `VRCS-${version}-windows-x64.exe`;
+  return `YueyueTranslator-${version}-windows-x64.exe`;
 }
 
 function assetNames(version) {

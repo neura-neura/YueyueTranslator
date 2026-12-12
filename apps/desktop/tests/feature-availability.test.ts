@@ -5,9 +5,9 @@ import { captureUnavailableReason, DEFAULT_FEATURE_SETTINGS, resolveSettingsCate
 import type { CoreCapabilities } from "../src/core-client/capabilities";
 import type { Settings } from "../src/settings/types";
 
-test("all modules retain the existing settings categories by default", () => {
+test("personal settings keep translation, OCR, and VR navigation", () => {
   assert.deepEqual(visibleSettingsCategories(DEFAULT_FEATURE_SETTINGS), [
-    "system", "audio", "recognition", "translation", "vr_overlay", "vision", "glossary", "api", "learning", "connections", "about",
+    "system", "audio", "recognition", "translation", "vr_overlay", "vision", "glossary", "api", "connections", "about",
   ]);
 });
 
@@ -31,11 +31,10 @@ test("legacy debug navigation opens system settings without a separate tab", () 
   assert.equal(resolveSettingsCategory("debug", DEFAULT_FEATURE_SETTINGS), "system");
 });
 
-test("vision is independently visible and legacy OCR requests resolve to vision", () => {
+test("OCR is visible without the removed visual question answering tab", () => {
   const features = { ...DEFAULT_FEATURE_SETTINGS, ocr: false, visual_question_answering: true, vr_overlay: false };
-  assert.equal(visibleSettingsCategories(features).includes("vision"), true);
-  assert.equal(resolveSettingsCategory("ocr", features), "vision");
-  assert.equal(resolveSettingsCategory("vision", features), "vision");
+  assert.equal(visibleSettingsCategories(features).includes("vision"), false);
+  assert.equal(resolveSettingsCategory("ocr", features), "system");
   assert.equal(DEFAULT_FEATURE_SETTINGS.visual_question_answering, false);
   assert.equal(resolveSettingsCategory("ocr", DEFAULT_FEATURE_SETTINGS), "vision");
 });

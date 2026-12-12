@@ -66,7 +66,7 @@ test("strips automated platform appendix and nightly footer from release notes",
 test("extracts clean preview bullet points from markdown release notes", () => {
   const notes = [
     "### Features",
-    "- **Updater**: Show [release notes](https://github.com/Dreaminko/VRCS/releases) inside the toast.",
+    "- **Updater**: Show [release notes](https://github.com/neura-neura/VRCS/releases) inside the toast.",
     "- Support `skipVersion` persistence.",
     "",
     "### Fixes",
@@ -117,7 +117,7 @@ test("heuristically splits bilingual release notes and strips compare footer", (
     "",
     "- **GPU UI 中日韩字体一致性**：修复文本引擎字重对齐问题。",
     "",
-    "**Full Changelog / 完整变更** · [0.4.3...0.4.4](https://github.com/Dreaminko/VRCS/compare/0.4.3...0.4.4)",
+    "**Full Changelog / 完整变更** · [0.4.3...0.4.4](https://github.com/neura-neura/VRCS/compare/0.4.3...0.4.4)",
   ].join("\n");
 
   const parsed = parseLocalizedReleaseNotes(bilingual);
@@ -162,7 +162,7 @@ test("parses explicit vrcs-lang markers with native labels and strips compare fo
     "<!-- vrcs-lang:common -->",
     "Shared notice for all languages.",
     "",
-    "**Full Changelog / 完整变更** · [0.4.4...0.4.5](https://github.com/Dreaminko/VRCS/compare/0.4.4...0.4.5)",
+    "**Full Changelog / 完整变更** · [0.4.4...0.4.5](https://github.com/neura-neura/VRCS/compare/0.4.4...0.4.5)",
   ].join("\n");
 
   const parsed = parseLocalizedReleaseNotes(marked);
@@ -198,7 +198,7 @@ test("keeps single-language, nightly, and code-fenced horizontal rules unsplit",
     "---",
     "#### 中文示例在代码块内",
     "- 不应触发多语言拆分",
-    "**Full Changelog / 完整变更** · [0.4.3...0.4.4](https://github.com/Dreaminko/VRCS/compare/0.4.3...0.4.4)",
+    "**Full Changelog / 完整变更** · [0.4.3...0.4.4](https://github.com/neura-neura/VRCS/compare/0.4.3...0.4.4)",
     "```",
   ].join("\n");
 
@@ -215,7 +215,7 @@ test("keeps single-language, nightly, and code-fenced horizontal rules unsplit",
     "### Features",
     "- **desktop**: improve changelog language selector (`abc1234`)",
     "",
-    "[Full Changelog](https://github.com/Dreaminko/VRCS/compare/0.4.4...abc1234)",
+    "[Full Changelog](https://github.com/neura-neura/VRCS/compare/0.4.4...abc1234)",
   ].join("\n");
 
   const parsedNightly = parseLocalizedReleaseNotes(nightly);
@@ -227,7 +227,7 @@ test("keeps single-language, nightly, and code-fenced horizontal rules unsplit",
     "### 更新内容",
     "- 修复若干问题。",
     "",
-    "**完整变更对比**：https://github.com/Dreaminko/VRCS/compare/0.4.3...0.4.4",
+    "**完整变更对比**：https://github.com/neura-neura/VRCS/compare/0.4.3...0.4.4",
   ].join("\n");
   const parsedLocalizedCompare = parseLocalizedReleaseNotes(localizedCompare);
   assert.equal(parsedLocalizedCompare.sections.length, 1);
@@ -246,7 +246,7 @@ test("resolves preferred UI locale and extracts localized preview bullets", () =
     "- **渲染器**：原生 GPU UI 覆盖层管线。",
     "- **布局**：交互式 6DoF 编辑模式。",
     "",
-    "**Full Changelog / 完整变更** · [0.4.3...0.4.4](https://github.com/Dreaminko/VRCS/compare/0.4.3...0.4.4)",
+    "**Full Changelog / 完整变更** · [0.4.3...0.4.4](https://github.com/neura-neura/VRCS/compare/0.4.3...0.4.4)",
   ].join("\n");
 
   const parsedBilingual = parseLocalizedReleaseNotes(bilingual);
@@ -279,7 +279,7 @@ test("resolves preferred UI locale and extracts localized preview bullets", () =
     "Layout: Interactive 6DoF edit mode.",
   ]);
 
-  const footerOnly = "**Full Changelog / 完整变更** · [0.4.3...0.4.4](https://github.com/Dreaminko/VRCS/compare/0.4.3...0.4.4)";
+  const footerOnly = "**Full Changelog / 完整变更** · [0.4.3...0.4.4](https://github.com/neura-neura/VRCS/compare/0.4.3...0.4.4)";
   assert.deepEqual(extractNotesPreview(footerOnly, 2, "zh-CN"), []);
 });
 
@@ -305,7 +305,7 @@ test("parses docs/CHANGELOG.md into versioned entries and splits multilingual no
   assert.ok(v044);
   assert.equal(v044.publishedAt, "2026-11-28");
   assert.equal(v044.channel, "stable");
-  assert.equal(v044.releaseUrl, "https://github.com/Dreaminko/VRCS/releases/tag/0.4.4");
+  assert.equal(v044.releaseUrl, "https://github.com/neura-neura/VRCS/releases/tag/0.4.4");
 
   const localized = parseLocalizedReleaseNotes(v044.notes);
   assert.match(localized.sections[2].markdown, /#### 新機能と改善/);
@@ -332,21 +332,21 @@ test("merges bundled, remote, and pending update changelogs in semver order", ()
       publishedAt: "2026-11-30T10:00:00Z",
       channel: "stable" as const,
       notes: "Remote 0.4.5 stable notes.",
-      releaseUrl: "https://github.com/Dreaminko/VRCS/releases/tag/0.4.5",
+      releaseUrl: "https://github.com/neura-neura/VRCS/releases/tag/0.4.5",
     },
     {
       version: "0.4.5-nightly.20261129",
       publishedAt: "2026-11-29T08:00:00Z",
       channel: "nightly" as const,
       notes: "Remote nightly notes.",
-      releaseUrl: "https://github.com/Dreaminko/VRCS/releases/tag/nightly-20261129",
+      releaseUrl: "https://github.com/neura-neura/VRCS/releases/tag/nightly-20261129",
     },
     {
       version: "0.4.4",
       publishedAt: "2026-11-28T12:00:00Z",
       channel: "stable" as const,
       notes: "",
-      releaseUrl: "https://github.com/Dreaminko/VRCS/releases/tag/0.4.4",
+      releaseUrl: "https://github.com/neura-neura/VRCS/releases/tag/0.4.4",
     },
   ];
 
@@ -369,7 +369,7 @@ test("merges bundled, remote, and pending update changelogs in semver order", ()
       notes: "Pending nightly notes.",
       publishedAt: "2026-11-30T01:00:00Z",
       channel: "nightly",
-      releaseUrl: "https://github.com/Dreaminko/VRCS/releases/tag/nightly-20261130",
+      releaseUrl: "https://github.com/neura-neura/VRCS/releases/tag/nightly-20261130",
     },
     currentVersion: "0.4.5-nightly.20261129",
     includeNightly: false,

@@ -158,7 +158,7 @@ export function verifyUpdaterSignature(data, signature, encodedPublicKey) {
 export function writeTargetManifest({ root, version, os, arch, channel, extractTo }) {
   requireVersion(version);
   const target = targetFor(os, arch, channel);
-  const artifact = `VRCS-${version}-${target.suffix}`;
+  const artifact = `YueyueTranslator-${version}-${target.suffix}`;
   const path = join(root, artifact);
   validatePackage(path, target, extractTo ? { extractTo } : {});
   const sha256 = digest(readFileSync(path));
@@ -183,7 +183,7 @@ function pathsOverlap(a, b) {
 export function publishAssetNames(version) {
   requireVersion(version);
   return [
-    ...releaseTargets.map((target) => `VRCS-${version}-${target.suffix}`),
+    ...releaseTargets.map((target) => `YueyueTranslator-${version}-${target.suffix}`),
     "SHA256SUMS.txt",
     "latest.json",
   ];
@@ -221,7 +221,7 @@ export function resolveReleaseNotes({
   notesFile,
   changelogPath,
   repoRoot = ".",
-  repository = "Dreaminko/VRCS",
+  repository = "neura-neura/VRCS",
 }) {
   requireVersion(version);
   if (typeof notes === "string" && notes.trim()) return notes.trim();
@@ -274,7 +274,7 @@ export function aggregateRelease({
   root,
   version,
   publicKey,
-  repository = "Dreaminko/VRCS",
+  repository = "neura-neura/VRCS",
   now = new Date(),
   publishDir,
   notes,
@@ -290,7 +290,7 @@ export function aggregateRelease({
   if (manifestFiles.length !== releaseTargets.length) throw new Error("Expected every release target manifest exactly once");
   for (const target of releaseTargets) {
     const manifest = JSON.parse(readFileSync(join(root, `${target.os}-${target.arch}-${target.channel}.manifest.json`), "utf8"));
-    const artifact = `VRCS-${version}-${target.suffix}`;
+    const artifact = `YueyueTranslator-${version}-${target.suffix}`;
     if (manifest.version !== version || manifest.os !== target.os || manifest.arch !== target.arch || manifest.channel !== target.channel || manifest.artifact !== artifact) throw new Error("Release target manifest mismatch");
     const path = join(root, artifact);
     validatePackage(path, target);
@@ -317,8 +317,8 @@ export function aggregateRelease({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, ...args] = process.argv.slice(2);
   if (command === "target") console.log(writeTargetManifest({ root: args[0], version: args[1], os: args[2], arch: args[3], channel: args[4] }));
-  else if (command === "aggregate") console.log(aggregateRelease({ root: args[0], version: args[1], publicKey: process.env.TAURI_UPDATER_PUBLIC_KEY, repository: process.env.GITHUB_REPOSITORY || "Dreaminko/VRCS", publishDir: args[2], notesFile: args[3] || process.env.RELEASE_NOTES_FILE }));
-  else if (command === "release-notes") console.log(resolveReleaseNotes({ version: args[0], repoRoot: args[1] || ".", repository: process.env.GITHUB_REPOSITORY || "Dreaminko/VRCS" }));
+  else if (command === "aggregate") console.log(aggregateRelease({ root: args[0], version: args[1], publicKey: process.env.TAURI_UPDATER_PUBLIC_KEY, repository: process.env.GITHUB_REPOSITORY || "neura-neura/VRCS", publishDir: args[2], notesFile: args[3] || process.env.RELEASE_NOTES_FILE }));
+  else if (command === "release-notes") console.log(resolveReleaseNotes({ version: args[0], repoRoot: args[1] || ".", repository: process.env.GITHUB_REPOSITORY || "neura-neura/VRCS" }));
   else if (command === "check-version") checkProjectVersion(args[0], args[1] || ".");
   else throw new Error("Usage: release-metadata.mjs target ROOT VERSION OS ARCH CHANNEL | aggregate ROOT VERSION [PUBLISH_DIR] [NOTES_FILE] | release-notes VERSION [ROOT] | check-version VERSION [ROOT]");
 }

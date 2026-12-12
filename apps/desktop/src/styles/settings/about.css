@@ -55,3 +55,7 @@
 @media (max-width: 680px) {
   .about-links { grid-template-columns: 1fr; }
 }
+
+.about-brand img { width: min(148px, 100%); }
+.about-brand h2 { margin: 0; font-size: 20px; }
+.about-brand h2 small { display: block; color: var(--text-secondary); font-size: 12px; font-weight: 500; }

@@ -369,7 +369,7 @@ try {
   config.bundle.active = !preview;
   config.bundle.targets = preview ? ["deb"] : channels;
   config.bundle.createUpdaterArtifacts = channels.includes("appimage") && signed;
-  if (signed) config.plugins = { updater: { pubkey: process.env.TAURI_UPDATER_PUBLIC_KEY, endpoints: ["https://github.com/Dreaminko/VRCS/releases/latest/download/latest.json"] } };
+  if (signed) config.plugins = { updater: { pubkey: process.env.TAURI_UPDATER_PUBLIC_KEY, endpoints: ["https://github.com/neura-neura/VRCS/releases/latest/download/latest.json"] } };
   const buildConfig = structuredClone(config);
   if (skipFrontendBuild) {
     buildConfig.build = { ...buildConfig.build, beforeBuildCommand: "" };
@@ -413,10 +413,10 @@ try {
   configureLinuxBundles(config, stageLib, { preview });
 
   if (preview) {
-    cpSync(stage, join(artifactRoot, `VRCS-preview-linux-${arch}`), { recursive: true });
-    copyFileSync("LICENSE", join(artifactRoot, `VRCS-preview-linux-${arch}/LICENSE`));
-    copyFileSync("docs/THIRD_PARTY_NOTICES.md", join(artifactRoot, `VRCS-preview-linux-${arch}/THIRD_PARTY_NOTICES.md`));
-    writeFileSync(join(artifactRoot, `VRCS-preview-linux-${arch}/README.txt`), "Unsigned development preview. Run usr/bin/vrcs-desktop with the entire directory intact. Requires the Linux system libraries listed in the adjacent runtime report and CJK fonts. This CI native ONNX self-test is not desktop/hardware acceptance or a published release. No automatic updates.\n");
+    cpSync(stage, join(artifactRoot, `YueyueTranslator-preview-linux-${arch}`), { recursive: true });
+    copyFileSync("LICENSE", join(artifactRoot, `YueyueTranslator-preview-linux-${arch}/LICENSE`));
+    copyFileSync("docs/THIRD_PARTY_NOTICES.md", join(artifactRoot, `YueyueTranslator-preview-linux-${arch}/THIRD_PARTY_NOTICES.md`));
+    writeFileSync(join(artifactRoot, `YueyueTranslator-preview-linux-${arch}/README.txt`), "Unsigned development preview. Run usr/bin/vrcs-desktop with the entire directory intact. Requires the Linux system libraries listed in the adjacent runtime report and CJK fonts. This CI native ONNX self-test is not desktop/hardware acceptance or a published release. No automatic updates.\n");
     if (verifyPackages) {
       const verifyRoot = join(work, "verify-packages");
       mkdirSync(verifyRoot, { recursive: true });
@@ -425,7 +425,7 @@ try {
       run("strip", ["--strip-debug", verifyBin]);
       await Promise.all(["deb", "rpm"].map(async (pkgChannel) => {
         const suffix = pkgChannel === "deb" ? ".deb" : ".rpm";
-        const pkgPath = join(verifyRoot, `VRCS-${version}-linux-${arch}${suffix}`);
+        const pkgPath = join(verifyRoot, `YueyueTranslator-${version}-linux-${arch}${suffix}`);
         const extracted = join(verifyRoot, `extracted-${pkgChannel}`);
         mkdirSync(extracted, { recursive: true });
         await bundleAndCollectAsync({ config, sourceBin: verifyBin, channel: pkgChannel, outputPath: pkgPath, debug: true });
@@ -435,7 +435,7 @@ try {
   } else {
     const bundledResults = await Promise.all(channels.map(async (channel) => {
       const suffix = { deb: ".deb", rpm: ".rpm", appimage: ".AppImage" }[channel];
-      const output = join(artifactRoot, `VRCS-${version}-linux-${arch}${suffix}`);
+      const output = join(artifactRoot, `YueyueTranslator-${version}-linux-${arch}${suffix}`);
       await bundleAndCollectAsync({ config, sourceBin: stageBin, channel, outputPath: output, debug: false });
       const extracted = join(work, `extracted-${channel}`);
       mkdirSync(extracted, { recursive: true });

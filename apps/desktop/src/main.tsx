@@ -22,7 +22,6 @@ async function render() {
   const windowLabel = isTauri() ? (await import("@tauri-apps/api/window")).getCurrentWindow().label : "";
   const vrPreview = import.meta.env.DEV && (route === "vr-preview" || windowLabel === "vr-preview");
   const ocrWindow = route === "ocr" || windowLabel === "ocr";
-  const visionWindow = route === "vision" || windowLabel === "vision";
   if (vrPreview) {
     const [, { VrPreview }] = await Promise.all([
       initializeI18n({ nativePreferences: false }),
@@ -33,9 +32,7 @@ async function render() {
   }
   const [, Component] = await Promise.all([
     initializeI18n({ nativePreferences: true }),
-    visionWindow
-      ? import("./vision/VisionWindow").then(({ VisionWindow }) => VisionWindow)
-      : ocrWindow
+    ocrWindow
         ? import("./ocr/OcrWindow").then(({ OcrWindow }) => OcrWindow)
         : import("./app/App").then(({ default: App }) => App),
   ]);

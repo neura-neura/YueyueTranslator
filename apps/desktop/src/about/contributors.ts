@@ -12,7 +12,7 @@ export interface ContributorCache {
 export const CONTRIBUTOR_REFRESH_INTERVAL = 30 * 60_000;
 export const CONTRIBUTOR_REFRESH_COOLDOWN = 60_000;
 const CACHE_KEY = "vrcs.about.contributors.v1";
-const API_URL = "https://api.github.com/repos/Dreaminko/VRCS/contributors";
+const API_URL = "https://api.github.com/repos/neura-neura/VRCS/contributors";
 
 export class ContributorRateLimitError extends Error {
   retryAt: number;

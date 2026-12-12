@@ -6,6 +6,24 @@
     "status": "complete"
   },
   "translation": {
+    "personalGlossary": {
+      "title": "マイ用語集",
+      "fromSelection": "用語集に追加",
+      "term": "単語またはフレーズ",
+      "language": "言語",
+      "note": "意味またはメモ",
+      "search": "単語やメモを検索",
+      "allLanguages": "すべての言語",
+      "unknownLanguage": "不明",
+      "add": "項目を追加",
+      "edit": "編集",
+      "remove": "削除",
+      "confirmDelete": "「{{term}}」を削除しますか？",
+      "empty": "保存した単語やフレーズはありません。",
+      "noResults": "一致する項目がありません。",
+      "loadError": "用語集を読み込めませんでした。",
+      "saveError": "用語集を保存できませんでした。"
+    },
     "platform": {
       "audio_unavailable": "このプラットフォームの音声キャプチャは未実装です。",
       "application_audio_unavailable": "アプリ単位の音声キャプチャには対応していません。システム出力は別の選択肢であり、自動では切り替わりません。",
@@ -14,7 +32,7 @@
       "local_translation_unavailable": "ローカル PLaMo 翻訳は利用できないか未起動です。保存済みのモデル設定は保持されます。必要に応じてクラウド設定を明示的に選択してください。",
       "local_llama_unavailable": "カスタムローカル GGUF モデルはこのプラットフォームでは利用できません。保存済みのモデル設定は保持されます。必要に応じてクラウド設定を明示的に選択してください。",
       "network_capture_unsupported": "このプラットフォームでは実験的なプレイヤー別音声と Chatbox ネットワーク受信に対応していません。OSC Chatbox 送信は独立して利用できます。",
-      "network_helper_missing": "システムネットワークキャプチャの認証を利用できません。プレイヤー別音声または Chatbox ネットワーク受信を有効にする前に、polkit を含むシステムパッケージ（.deb / .rpm など）で VRCS をインストールしてください。",
+      "network_helper_missing": "システムネットワークキャプチャの認証を利用できません。プレイヤー別音声または Chatbox ネットワーク受信を有効にする前に、polkit を含むシステムパッケージ（.deb / .rpm など）で 月月Translator をインストールしてください。",
       "windows_only": "このオプションは Windows でのみ使用できます。",
       "directml_unsupported": "DirectML は Windows 専用です。Linux のローカル OCR には CPU を使用してください。",
       "vr_unavailable": "Linux の VR 字幕とコントローラー入力は未実装です。デスクトップ字幕は引き続き利用できます。",
@@ -91,7 +109,7 @@
       "update": "更新"
     },
     "diagnostics": {
-      "fatalTitle": "VRCS で予期しないエラーが発生しました",
+      "fatalTitle": "月月Translator で予期しないエラーが発生しました",
       "fatalDescription": "エラー情報はローカルに保存されました。画面を再読み込みするか、ログフォルダーを開いて詳細を確認してください。",
       "reportId": "レポート ID：{{id}}",
       "openLogs": "ログフォルダーを開く",
@@ -194,8 +212,8 @@
     },
     "native": {
       "tray": {
-        "show": "VRCS を表示",
-        "quit": "VRCS を終了"
+        "show": "月月Translator を表示",
+        "quit": "月月Translator を終了"
       }
     },
     "window": {
@@ -280,10 +298,10 @@
         "title": "VRChat ネットワークキャプチャを開始",
         "intro": "プレイヤー別音声と Chatbox は実験的なネットワークキャプチャセッションを共有します。続行前に必要条件とリスクをお読みください。",
         "principleTitle": "動作の仕組み",
-        "principle": "VRCS は Windows の標準インターフェースでローカルの VRChat ネットワーク通信を受信します。ログイン後、最初のワールドの読み込みが完了すると、ローカルのページファイルからネットワークキーの復元と検証を試みます。音声が有効な場合だけ個別の PCM トラックに復号し、Chatbox のテキストは字幕とテキスト翻訳に直接渡します。",
+        "principle": "月月Translator は Windows の標準インターフェースでローカルの VRChat ネットワーク通信を受信します。ログイン後、最初のワールドの読み込みが完了すると、ローカルのページファイルからネットワークキーの復元と検証を試みます。音声が有効な場合だけ個別の PCM トラックに復号し、Chatbox のテキストは字幕とテキスト翻訳に直接渡します。",
         "paging": "鍵を取得する際は、ゲームメモリの一部のページをディスク上のページファイルへページアウトするよう Windows に要求し、そこから鍵の解析を試みます。その間、一時的にゲームが停止する場合があります。",
         "privacyTitle": "音声とデータの扱い",
-        "privacy": "有効な音声トラックは、設定された認識・翻訳サービスに送信されます。受信した Chatbox のテキストは、翻訳を要求した場合にテキスト翻訳サービスに送信されます。クラウドサービスはこれらのデータを受信し、並列リクエストによって料金が増える場合があります。VRCS は生の音声やセッションキーをディスクに保存しません。テキスト、翻訳、プレイヤーの表示名は履歴に保存します。音声トラックにはゲーム内の距離減衰、音量、ミュート設定を適用しません。",
+        "privacy": "有効な音声トラックは、設定された認識・翻訳サービスに送信されます。受信した Chatbox のテキストは、翻訳を要求した場合にテキスト翻訳サービスに送信されます。クラウドサービスはこれらのデータを受信し、並列リクエストによって料金が増える場合があります。月月Translator は生の音声やセッションキーをディスクに保存しません。テキスト、翻訳、プレイヤーの表示名は履歴に保存します。音声トラックにはゲーム内の距離減衰、音量、ミュート設定を適用しません。",
         "privacyConsent": "参加者全員に説明して同意を得たうえで、適用されるプライバシー関連の要件を守ってください。同意のない監視、嫌がらせ、権利侵害には使用しないでください。",
         "disclaimerTitle": "実験的機能の免責事項",
         "disclaimer": "本実験機能は現状のまま提供され、正確性、安定性、適合性を保証しません。パケットや名前の欠落、遅延、認識ミスが発生する場合があります。適用法で認められる範囲において、開発者は利用に伴うアカウントの処分、データ損失、システムの不安定化、その他の損失に責任を負いません。第三者のサービスやリソースの規約・ライセンスも守ってください。同意できない場合はキャンセルし、本機能の使用を中止してください。",
@@ -299,14 +317,14 @@
           "title": "VRChat ネットワークキャプチャを開始",
           "intro": "プレイヤー別音声と Chatbox は Linux 向けの実験的なネットワークキャプチャセッションを共有します。続行前に必要条件とリスクをよくお読みください。",
           "principleTitle": "動作の仕組み",
-          "principle": "VRCS 本体は通常ユーザー権限で動作します。VRChat プロセスを検出すると、システムの polkit（pkexec）経由でセッション単位の専用ネットワークヘルパーを起動し、カーネルのパケットフィルタでローカルの VRChat 通信を受動的に受信します。ログイン後、最初のワールドの読み込みが完了すると、ヘルパーが VRChat のプロセスメモリ（/proc/<pid>/mem）を読み取り専用でスキャンし、ネットワークセッションキーの復元と検証を行います。音声が有効な場合のみシステムの Opus ライブラリで個別の PCM トラックに復号し、Chatbox のテキストは字幕とテキスト翻訳に直接渡します。",
-          "privileges": "この機能を利用するには、システムにインストールされた VRCS パッケージ（/usr/bin/vrcs-desktop とその polkit ポリシー）、デスクトップセッションで動作する polkit 認証エージェント、および kernel.yama.ptrace_scope が 3 に設定されていない環境が必要です。ヘルパーは起動直後に現在のユーザーへ権限を落とし、パケットフィルタをロックした後はパケット取得権限を恒久的に破棄してキースキャン用の権限（CAP_SYS_PTRACE）のみを保持し、キャプチャ停止や VRCS またはゲームの終了に合わせて自動終了します。",
+          "principle": "月月Translator 本体は通常ユーザー権限で動作します。VRChat プロセスを検出すると、システムの polkit（pkexec）経由でセッション単位の専用ネットワークヘルパーを起動し、カーネルのパケットフィルタでローカルの VRChat 通信を受動的に受信します。ログイン後、最初のワールドの読み込みが完了すると、ヘルパーが VRChat のプロセスメモリ（/proc/<pid>/mem）を読み取り専用でスキャンし、ネットワークセッションキーの復元と検証を行います。音声が有効な場合のみシステムの Opus ライブラリで個別の PCM トラックに復号し、Chatbox のテキストは字幕とテキスト翻訳に直接渡します。",
+          "privileges": "この機能を利用するには、システムにインストールされた 月月Translator パッケージ（/usr/bin/vrcs-desktop とその polkit ポリシー）、デスクトップセッションで動作する polkit 認証エージェント、および kernel.yama.ptrace_scope が 3 に設定されていない環境が必要です。ヘルパーは起動直後に現在のユーザーへ権限を落とし、パケットフィルタをロックした後はパケット取得権限を恒久的に破棄してキースキャン用の権限（CAP_SYS_PTRACE）のみを保持し、キャプチャ停止や 月月Translator またはゲームの終了に合わせて自動終了します。",
           "termsTitle": "利用規約とアカウントへの影響",
           "terms": "VRChat の音声やルーム通信の取得・復号・処理は VRChat の利用規約に抵触し、アカウントの制限や停止につながる可能性があります。関連する規則を確認し、リスクを受け入れるか判断してください。",
           "anticheatTitle": "アンチチートと互換性",
           "anticheat": "Linux 版のネットワークヘルパーは、CAP_SYS_PTRACE を用いて /proc 経由で VRChat（Wine/Proton）のプロセスメモリを読み取り専用で直接読み取ります。本ツールはゲームメモリやゲームファイルを変更せず、コードの注入も行いませんが、ゲームプロセスのメモリを直接読み取る行為やサードパーティ製ツールの使用は、Easy Anti-Cheat（EAC）に異常と判断される高いリスクを伴います。また、ディストリビューション、カーネルのセキュリティ設定、Proton の更新などにより動作しなくなる場合があります。本プロジェクトはアカウントの安全や継続的な互換性を保証しません。",
           "privacyTitle": "音声とデータの扱い",
-          "privacy": "有効な音声トラックは、設定された認識・翻訳サービスに送信されます。受信した Chatbox のテキストは、翻訳を要求した場合にテキスト翻訳サービスに送信されます。クラウドサービスはこれらのデータを受信し、並列リクエストによって料金が増える場合があります。ヘルパーはコアダンプを無効化しスキャン後にメモリバッファを消去するため、VRCS 本体は生のプロセスメモリを受け取らず、生の音声やセッションキーもディスクに保存しません。テキスト、翻訳、プレイヤーの表示名は履歴に保存します。音声トラックにはゲーム内の距離減衰、音量、ミュート設定を適用しません。",
+          "privacy": "有効な音声トラックは、設定された認識・翻訳サービスに送信されます。受信した Chatbox のテキストは、翻訳を要求した場合にテキスト翻訳サービスに送信されます。クラウドサービスはこれらのデータを受信し、並列リクエストによって料金が増える場合があります。ヘルパーはコアダンプを無効化しスキャン後にメモリバッファを消去するため、月月Translator 本体は生のプロセスメモリを受け取らず、生の音声やセッションキーもディスクに保存しません。テキスト、翻訳、プレイヤーの表示名は履歴に保存します。音声トラックにはゲーム内の距離減衰、音量、ミュート設定を適用しません。",
           "privacyConsent": "参加者全員に説明して同意を得たうえで、適用されるプライバシー関連の要件を守ってください。同意のない監視、嫌がらせ、権利侵害には使用しないでください。",
           "disclaimerTitle": "実験的機能の免責事項",
           "disclaimer": "Linux でのネットワークキャプチャは実験的な対応機能であり、現状のまま提供されます。正確性、安定性、互換性、適合性は保証されず、システム環境、権限ポリシー、ゲームの更新などにより認証失敗、パケット欠落、遅延、表示名の欠落、認識ミスが発生する場合があります。適用法で認められる範囲において、開発者は利用に伴うアカウントの処分、データ損失、システムの不安定化、その他の損失に責任を負いません。第三者のサービスやリソースの規約・ライセンスも守ってください。同意できない場合はキャンセルし、本機能の使用を中止してください。",
@@ -317,7 +335,7 @@
       },
       "vrchat": {
         "title": "VRChat が起動していません",
-        "description": "VRCS は待機を続けますが、VRChat を起動するまでゲーム音声を取得できない場合があります。"
+        "description": "月月Translator は待機を続けますが、VRChat を起動するまでゲーム音声を取得できない場合があります。"
       }
     },
     "conversations": {
@@ -401,7 +419,7 @@
         "groups": "プレイヤー一覧",
         "historySaved": "履歴",
         "processingUnavailable": "距離フィルターにはプレイヤー別音声または VRChat Chatbox キャプチャ、視界優先にはプレイヤー別音声と接続済みの Core が必要です。",
-        "unavailable": "この設定を使うには VRCS のメイン画面を開いてください。",
+        "unavailable": "この設定を使うには 月月Translator のメイン画面を開いてください。",
         "savedSelection": "保存済みの選択",
         "userIdPending": "ユーザー ID の確認待ちのため選択できません",
         "proximityOff": "オフ",
@@ -855,7 +873,7 @@
       "later": "後で",
       "skipVersion": "このバージョンをスキップ",
       "versionSkipped": "スキップ済み",
-      "restartNotice": "インストール完了後、VRCS は自動的に再起動します。",
+      "restartNotice": "インストール完了後、月月Translator は自動的に再起動します。",
       "noNotes": "このバージョンの更新内容は記載されていません。詳細は GitHub のリリースページを確認してください。",
       "loadingNotes": "更新内容を読み込んでいます…",
       "notesLanguage": "リリースノートの言語",
@@ -873,7 +891,7 @@
         "ready": "更新を確認できます。",
         "unavailable": "この開発ビルドでは更新機能を利用できません。",
         "checking": "更新を確認しています…",
-        "upToDate": "VRCS は最新です。",
+        "upToDate": "月月Translator は最新です。",
         "available": "バージョン {{version}}（{{channel}}）をダウンロードできます。",
         "downloading": "更新をダウンロードしています…",
         "installing": "更新をインストールしています…",
@@ -1004,7 +1022,7 @@
         "displayTab": "表示",
         "languageTab": "言語",
         "oscHint": "VRChat 側でも OSC を有効にしてください。ポートはデスクトップで設定できます。",
-        "title": "VRCS クイック設定",
+        "title": "月月Translator クイック設定",
         "subtitle": "SteamVR 内でよく使う表示設定を調整します",
         "master": "VR Overlay",
         "headset": "ヘッドセット字幕",
@@ -1194,7 +1212,7 @@
       "about": {
         "version": "バージョン {{version}}",
         "contributors": "貢献者",
-        "thanks": "VRCS に貢献してくださる皆さまに感謝します。",
+        "thanks": "月月Translator に貢献してくださる皆さまに感謝します。",
         "failed": "貢献者を読み込めませんでした。後でもう一度お試しください。",
         "rateLimited": "GitHub のリクエスト上限に達しました。後でもう一度お試しください。",
         "cached": "保存済みの一覧を表示しています。",
@@ -1334,10 +1352,10 @@
         "vrchatPlayerId": "プレイヤーID",
         "vrchatPlayerIdPlaceholder": "VRChat ID",
         "language": "表示言語",
-        "languageDescription": "システム言語に従うか、VRCS 用の言語を選びます。",
+        "languageDescription": "システム言語に従うか、月月Translator 用の言語を選びます。",
         "followSystem": "システム設定に従う",
         "theme": "テーマ",
-        "themeDescription": "システムの外観に従うか、VRCS 用のテーマを選びます。",
+        "themeDescription": "システムの外観に従うか、月月Translator 用のテーマを選びます。",
         "themeLight": "ライト",
         "themeDark": "ダーク",
         "timeFormat": "時刻の形式",
@@ -1432,8 +1450,8 @@
               "description": "通常の音声収録の開始/停止、新しい会話の作成、言語プリセットの適用を許可します。"
             },
             "allow_settings_write": {
-              "title": "VRCS 設定の変更",
-              "description": "保護されたマージパッチによる VRCS 設定の更新を許可します。"
+              "title": "月月Translator 設定の変更",
+              "description": "保護されたマージパッチによる 月月Translator 設定の更新を許可します。"
             }
           },
           "writeRiskWarning": "MCP クライアントに対して Chatbox 送信または設定変更が許可されています。信頼できるローカルクライアントのみを接続してください。",
@@ -1557,7 +1575,7 @@
           "local": "ローカル",
           "subscription": "購読"
         },
-        "localGlossaryDetail": "現在の VRCS 設定に保存",
+        "localGlossaryDetail": "現在の 月月Translator 設定に保存",
         "glossaryEntryCount": "{{count}} 件",
         "glossaryEntriesOmitted": "全体上限により、さらに {{count}} 件が省略されました",
         "glossaryStates": {
@@ -1577,7 +1595,7 @@
         "moveGlossaryDown": "用語集 {{name}} を下へ移動",
         "confirmDeleteGlossary": "用語集「{{name}}」を削除しますか？",
         "noGlossaries": "用語集はまだありません",
-        "noGlossariesHint": "ローカル用語集を追加するか、公開 VRCS 用語集 JSON を購読してください。",
+        "noGlossariesHint": "ローカル用語集を追加するか、公開 月月Translator 用語集 JSON を購読してください。",
         "glossaryName": "名前",
         "glossaryNamePlaceholder": "例：VRChat の共通用語",
         "glossaryUrl": "購読 URL",
@@ -1646,7 +1664,7 @@
           "duplicateSource": "{{row}} 行目は既存の原語「{{source}}」と重複しています。",
           "urlRequired": "購読 URL を入力してください。",
           "urlInvalid": "HTTPS URL、またはループバックアドレスの HTTP URL を入力してください。",
-          "importInvalid": "有効な VRCS 用語集 JSON ファイルではありません。"
+          "importInvalid": "有効な 月月Translator 用語集 JSON ファイルではありません。"
         }
       },
       "apiManagement": {
@@ -1885,20 +1903,20 @@
           "unknown": "状態は未確認です",
           "enabled": "メモリ圧縮は有効です",
           "disabled": "メモリ圧縮は無効です",
-          "desktopOnly": "Windows デスクトップ版 VRCS でメモリ圧縮を管理してください。",
-          "authorization": "状態の読み取りには管理者権限が必要です。許可後は VRCS が開き直して確認を続けます。音声収録は開始しません。",
+          "desktopOnly": "Windows デスクトップ版 月月Translator でメモリ圧縮を管理してください。",
+          "authorization": "状態の読み取りには管理者権限が必要です。許可後は 月月Translator が開き直して確認を続けます。音声収録は開始しません。",
           "authorize": "許可して確認",
           "refresh": "再確認",
           "disable": "無効にする",
           "enable": "有効に戻す",
           "disableTitle": "Windows メモリ圧縮を無効にしますか？",
           "enableTitle": "Windows メモリ圧縮を有効に戻しますか？",
-          "disableImpact": "PC 全体の Windows メモリ管理設定が変更され、現在の文字起こしは一時停止します。物理メモリの使用量やメモリ不足時のディスクへのページングが増え、他のアプリの性能に影響する場合があります。VRCS を終了しても設定は元に戻りません。いつでもここで再び有効にできます。",
+          "disableImpact": "PC 全体の Windows メモリ管理設定が変更され、現在の文字起こしは一時停止します。物理メモリの使用量やメモリ不足時のディスクへのページングが増え、他のアプリの性能に影響する場合があります。月月Translator を終了しても設定は元に戻りません。いつでもここで再び有効にできます。",
           "enableImpact": "コンピューター全体の Windows メモリ圧縮を再度有効にし、現在のキャプチャを一時停止します。有効にすると VRChat ネットワークキャプチャの実行条件を満たさなくなります。再び使うにはメモリ圧縮を無効にしてコンピューターを再起動してください。",
-          "confirmRestart": "変更後は作業を保存して PC を再起動してください。VRCS は設定を検証して再起動の案内を保持します。PC を自動的に再起動することはありません。",
+          "confirmRestart": "変更後は作業を保存して PC を再起動してください。月月Translator は設定を検証して再起動の案内を保持します。PC を自動的に再起動することはありません。",
           "confirmDisable": "無効化を確認",
           "confirmEnable": "復元を確認",
-          "restart": "メモリ圧縮の設定を更新しました。作業を保存して PC を再起動し、変更を完全に適用してください。VRCS だけの再起動では完了しません。",
+          "restart": "メモリ圧縮の設定を更新しました。作業を保存して PC を再起動し、変更を完全に適用してください。月月Translator だけの再起動では完了しません。",
           "pauseFailed": "文字起こしを一時停止できませんでした。メモリ圧縮は変更していません。"
         },
         "players": {
@@ -2163,7 +2181,7 @@
       },
       "capture": {
         "openTranslation": "翻訳設定を開く",
-        "unsupported": "このビルドでは VRChat ネットワークキャプチャを利用できません。Windows はデスクトップ版、Linux x86_64 は polkit を含むシステムインストール版 VRCS（/usr/bin/vrcs-desktop）が必要です。",
+        "unsupported": "このビルドでは VRChat ネットワークキャプチャを利用できません。Windows はデスクトップ版、Linux x86_64 は polkit を含むシステムインストール版 月月Translator（/usr/bin/vrcs-desktop）が必要です。",
         "networkTitle": "VRChat ネットワークキャプチャ",
         "networkEnable": "VRChat ネットワークキャプチャを有効にする",
         "networkRequired": "Chatbox キャプチャやプレイヤー別の音声トラックを使用するには、キャプチャ設定で「VRChat ネットワークキャプチャ」を有効にしてください。",
@@ -2250,10 +2268,10 @@
         "loadAction": "モデルを読み込む",
         "testSuccess": "{{device}} で {{ms}} ms に応答: {{output}}",
         "deleteTitle": "カスタムローカルモデルを削除",
-        "confirmDelete": "VRCS から「{{name}}」を登録解除しますか？ディスク上の GGUF ファイルは削除されません。",
+        "confirmDelete": "月月Translator から「{{name}}」を登録解除しますか？ディスク上の GGUF ファイルは削除されません。",
         "importTitle": "GGUF モデルをインポート",
         "editTitle": "GGUF モデルを編集",
-        "referenceNote": "VRCS は .gguf ファイルをコピーせず元の場所で参照します。元のパスにファイルを保持してください。",
+        "referenceNote": "月月Translator は .gguf ファイルをコピーせず元の場所で参照します。元のパスにファイルを保持してください。",
         "modelFile": "モデル GGUF ファイル",
         "modelFilePlaceholder": ".gguf ファイルのパス（分割モデルの場合は最初のファイル）",
         "browse": "参照…",
@@ -2321,11 +2339,11 @@
         "complete": "完了"
       },
       "welcome": {
-        "title": "VRCS へようこそ",
+        "title": "月月Translator へようこそ",
         "description": "数分で音声認識と音声入力を設定すると、VRChat やシステム音声のリアルタイム字幕を利用できます。",
-        "playerIdDescription": "任意。VRCSでプレイヤーIDに関連する一部機能に使用します。",
+        "playerIdDescription": "任意。月月TranslatorでプレイヤーIDに関連する一部機能に使用します。",
         "privacyTitle": "ローカル優先",
-        "privacyDescription": "VRCS は生の音声を保存しません。クラウド認識では、検出された発話区間だけを送信します。",
+        "privacyDescription": "月月Translator は生の音声を保存しません。クラウド認識では、検出された発話区間だけを送信します。",
         "realtimeTitle": "リアルタイム字幕",
         "realtimeDescription": "システム出力、VRChat のプロセス音声、自分のマイクを取得できます。",
         "featureModeTitle": "機能モードの選択",
@@ -2364,7 +2382,7 @@
       },
       "microphone": {
         "disabledTitle": "マイクは無効です",
-        "disabledDescription": "VRCS は他の人の音声だけを文字起こしします。後で「設定 → キャプチャ」からマイクを有効にできます。",
+        "disabledDescription": "月月Translator は他の人の音声だけを文字起こしします。後で「設定 → キャプチャ」からマイクを有効にできます。",
         "description": "テストは入力レベルだけを測定し、音声認識、字幕生成、録音保存は行いません。静かなときは反応せず、通常の声で安定して反応するようにしきい値を調整してください。",
         "autoTitle": "ガイド付き調整",
         "autoDescription": "開始後は静かに待ち、案内が切り替わったら通常の声で一文を続けて話してください。推奨しきい値を計算します。",
@@ -2571,7 +2589,7 @@
         "output_length_exceeded": "LLM の応答が許可された最大長を超えました。"
       },
       "http": {
-        "unexpected_response": "VRCS Core から予期しないエラー応答（{{status}}）が返されました。"
+        "unexpected_response": "月月Translator Core から予期しないエラー応答（{{status}}）が返されました。"
       },
       "vision": {
         "test_failed": "画像質問応答のテストに失敗しました。"
@@ -2583,8 +2601,8 @@
         "init_failed": "音声区間検出（VAD）を初期化できませんでした。"
       },
       "core": {
-        "initialize": "VRCS Core を初期化できませんでした。",
-        "connect": "VRCS Core に接続できませんでした。"
+        "initialize": "月月Translator Core を初期化できませんでした。",
+        "connect": "月月Translator Core に接続できませんでした。"
       },
       "credentials": {
         "not_set": "API キーはまだ保存されていません。",
@@ -2615,10 +2633,10 @@
         "permission_denied": "音声アクセスが拒否されました。システムの権限設定でマイクまたは音声アクセスを許可し、認証画面で承認してください。",
         "unsupported_format": "音声デバイスが必要な形式を提供できませんでした。別のデバイスを選択するか、システムの音声形式設定を確認してください。",
         "process_loopback_unavailable": "VRChat の音声のみをキャプチャできません。Windows 11 または Windows 10 Build 20348 以降を使用するか、「システム出力」を選択してください。",
-        "com_initialization_failed": "Windows の音声初期化に失敗しました。VRCS を再起動し、解決しない場合は Windows を再起動してください。",
+        "com_initialization_failed": "Windows の音声初期化に失敗しました。月月Translator を再起動し、解決しない場合は Windows を再起動してください。",
         "start_timeout": "音声ストリームが時間内に準備できませんでした。デバイスの切り替えを待つか再接続して、再試行してください。",
-        "start_thread_failed": "VRCS が音声キャプチャ用のワーカーを作成できませんでした。他のアプリを閉じるか、VRCS を再起動してください。",
-        "start_task_failed": "音声起動タスクが予期せず停止しました。VRCS を再起動し、診断詳細を確認してください。",
+        "start_thread_failed": "月月Translator が音声キャプチャ用のワーカーを作成できませんでした。他のアプリを閉じるか、月月Translator を再起動してください。",
+        "start_task_failed": "音声起動タスクが予期せず停止しました。月月Translator を再起動し、診断詳細を確認してください。",
         "unsupported_platform": "このプラットフォームでは音声キャプチャに対応していません。",
         "unavailable": "音声キャプチャに失敗しました。デバイスを再スキャンし、別の音源を選択してシステムの音声設定を確認してください。",
         "diagnostic_detail": "診断詳細：{{detail}}",

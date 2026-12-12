@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useSubtitleStream } from "../subtitles/hooks/useSubtitleStream";
 import { useCaptureRuntime } from "../capture/useCaptureRuntime";
-import { useDictionaryRuntime } from "../dictionary/useDictionaryRuntime";
 import { useSettingsRuntime } from "../settings/hooks/useSettingsRuntime";
 import { subscribeCoreSettingsUpdated, subscribeCoreStreamResync } from "./useCoreEventStream";
 import { isCurrentSettingsRevision } from "../settings/api";
@@ -43,12 +42,6 @@ export function useCoreSession(resourcesActive: boolean) {
     stopMicrophoneTest: capture.stopMicrophoneTest,
     setCaptureRunning: capture.setRunning,
     playerAudioStart,
-    clearErrorFrom: errors.clearErrorFrom,
-    reportError: errors.reportError,
-  });
-  const dictionary = useDictionaryRuntime({
-    active: resourcesActive && Boolean(settings.value?.features.learning),
-    coreConfigured: runtime.coreConfigured && Boolean(settings.value?.features.learning),
     clearErrorFrom: errors.clearErrorFrom,
     reportError: errors.reportError,
   });
@@ -95,7 +88,6 @@ export function useCoreSession(resourcesActive: boolean) {
     },
     capture: { ...capture, playerAudioStart },
     settings,
-    dictionary,
     subtitles: {
       openedConversationId: subtitles.openedConversationId,
       targetViewKey: subtitles.targetViewKey,

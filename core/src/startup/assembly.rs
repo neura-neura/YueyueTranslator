@@ -63,6 +63,7 @@ impl RuntimeAssembly {
             );
         }
         let config_runtime = ConfigRuntime::new(ConfigRuntimeInput {
+            personal_translator: plan.personal_translator,
             config_path: plan.config_path.clone(),
             model_directory: plan.asr_model_dir.clone(),
             asr_model_dir_override: plan.asr_model_dir_override.clone(),

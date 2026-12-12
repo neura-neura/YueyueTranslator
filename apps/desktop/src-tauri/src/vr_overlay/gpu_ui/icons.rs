@@ -218,21 +218,22 @@ pub fn rasterize_icon_r8(icon: IconId, size_px: u32, stroke_width: f32) -> Vec<u
 
 pub fn rasterize_logo_rgba8(size_px: u32) -> Vec<u8> {
     let size = size_px.max(1);
-    let svg = include_str!("../../../../public/logos/VRCS_Logo_Small.svg");
-    let opt = resvg::usvg::Options::default();
-    let Ok(tree) = resvg::usvg::Tree::from_str(svg, &opt) else {
+    use resvg::tiny_skia::{Pixmap, PixmapPaint, Transform};
+    let Ok(logo) = Pixmap::decode_png(include_bytes!("../../../../public/logos/yueyue-icon.png"))
+    else {
         return vec![0; (size * size * 4) as usize];
     };
-    let Some(mut pixmap) = resvg::tiny_skia::Pixmap::new(size, size) else {
+    let Some(mut pixmap) = Pixmap::new(size, size) else {
         return vec![0; (size * size * 4) as usize];
     };
-    let vb = tree.size();
-    let sx = size as f32 / vb.width().max(1.0);
-    let sy = size as f32 / vb.height().max(1.0);
-    resvg::render(
-        &tree,
-        resvg::tiny_skia::Transform::from_scale(sx, sy),
-        &mut pixmap.as_mut(),
+    let scale = size as f32 / logo.width() as f32;
+    pixmap.draw_pixmap(
+        0,
+        0,
+        logo.as_ref(),
+        &PixmapPaint::default(),
+        Transform::from_scale(scale, scale),
+        None,
     );
     pixmap.take()
 }

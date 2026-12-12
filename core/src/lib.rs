@@ -366,7 +366,7 @@ pub(crate) fn resolve_config_path(config_path: &Path, value: &str) -> PathBuf {
 }
 
 pub async fn start(options: CoreOptions) -> Result<CoreHandle, String> {
-    start_inner(options, false).await
+    start_inner(options, false, false).await
 }
 
 /// Starts the Core without putting managed VAD preparation on the critical path.
@@ -375,33 +375,47 @@ pub async fn start(options: CoreOptions) -> Result<CoreHandle, String> {
 /// background. Capture can start immediately with the existing energy fallback;
 /// a later capture start will use Silero after the model becomes available.
 pub async fn start_with_deferred_vad(options: CoreOptions) -> Result<CoreHandle, String> {
-    start_inner(options, true).await
+    start_inner(options, true, false).await
 }
 
-async fn start_inner(options: CoreOptions, defer_managed_vad: bool) -> Result<CoreHandle, String> {
+pub async fn start_personal_translator(options: CoreOptions) -> Result<CoreHandle, String> {
+    start_inner(options, true, true).await
+}
+
+async fn start_inner(
+    options: CoreOptions,
+    defer_managed_vad: bool,
+    personal_translator: bool,
+) -> Result<CoreHandle, String> {
     ort_runtime::set_runtime_dir(
         options
             .config_path
             .with_file_name("runtimes")
             .join("onnxruntime"),
     );
-    start_inner_with_vad_preparation(options, defer_managed_vad, |path, sources| async move {
-        ort_runtime::ensure_installed(&sources).await?;
-        vad::ensure_model_with_sources(&path, &sources).await
-    })
+    start_inner_with_vad_preparation(
+        options,
+        defer_managed_vad,
+        personal_translator,
+        |path, sources| async move {
+            ort_runtime::ensure_installed(&sources).await?;
+            vad::ensure_model_with_sources(&path, &sources).await
+        },
+    )
     .await
 }
 
 async fn start_inner_with_vad_preparation<F>(
     options: CoreOptions,
     defer_managed_vad: bool,
+    personal_translator: bool,
     prepare_model: impl FnOnce(PathBuf, Arc<downloads::DownloadSources>) -> F,
 ) -> Result<CoreHandle, String>
 where
     F: std::future::Future<Output = Result<(), String>> + Send + 'static,
 {
     let startup_started = Instant::now();
-    let plan = StartupPlan::resolve(options, defer_managed_vad)?;
+    let plan = StartupPlan::resolve(options, defer_managed_vad, personal_translator)?;
     let RuntimeAssembly {
         requested_address,
         session_token,

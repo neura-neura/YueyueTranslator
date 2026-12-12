@@ -7,12 +7,8 @@ import { useChatboxWorkspace } from "../chatbox/useChatboxWorkspace";
 import { useConversationWorkspace } from "../conversations/useConversationWorkspace";
 import { useCaptureControl } from "../core-client/useCaptureControl";
 import { useCoreSession } from "../core-client/useCoreSession";
-import { useLearningWorkspace } from "../learning/hooks/useLearningWorkspace";
-import { useSubtitleLearningActions } from "../learning/hooks/useSubtitleLearningActions";
 import { useOnboardingFlow } from "../onboarding/useOnboardingFlow";
-import { useSelectionTools } from "../selection/useSelectionTools";
 import { useApiProfileViews } from "../settings/hooks/useApiProfileViews";
-import type { SettingsCategory } from "../settings/settings-types";
 import { useCompactWindow } from "../shell/useCompactWindow";
 import {
   supportsCustomTranslationLanguage,
@@ -25,22 +21,21 @@ import { networkCaptureFeatureEnabled, usesVrchatNetwork } from "../capture/vrch
 import { captureUnavailableReason, networkCaptureUnavailableReason } from "../settings/feature-availability";
 import type { Subtitle } from "../subtitles/types";
 
+const NO_SELECTION = { target: null, tool: null, clear: () => {}, selectText: async () => {} };
 const EMPTY_COMPACT_SUBTITLES: Subtitle[] = [];
 
 export function useAppWorkspace({
   page,
   setPage,
-  setSettingsInitialCategory,
 }: {
   page: Page;
   setPage: (page: Page) => void;
-  setSettingsInitialCategory: (category: SettingsCategory) => void;
 }) {
   const { t, i18n } = useTranslation();
   const onboardingFlow = useOnboardingFlow();
   const updater = useAppUpdater(onboardingFlow.status === "complete");
   const core = useCoreSession(page === "settings" || onboardingFlow.status !== "complete");
-  const { runtime, capture: captureRuntime, settings, dictionary, subtitles } = core;
+  const { runtime, capture: captureRuntime, settings, subtitles } = core;
   const previousOnboardingStatus = useRef(onboardingFlow.status);
   useEffect(() => {
     const previous = previousOnboardingStatus.current;
@@ -50,33 +45,13 @@ export function useAppWorkspace({
     }
   }, [onboardingFlow.status, runtime.clearError]);
   const playerDisplay = usePlayerHistoryPreferences(settings.value?.translation, runtime.health?.language_session);
-  const learningAvailable = settings.value?.features.learning ?? false;
-  useEffect(() => {
-    if (settings.value && !learningAvailable && page === "learning") setPage("live");
-  }, [learningAvailable, page, setPage, settings.value]);
   const compactWindow = useCompactWindow({
     alwaysOnTopAvailable: runtime.capabilities.desktop?.always_on_top.available,
     desktopOs: runtime.capabilities.desktop?.os,
     clearErrorFrom: runtime.clearErrorFrom,
     reportError: runtime.reportError,
   });
-  const dictionaryCacheKey = useMemo(
-    () => dictionary.sources.map((source) => `${source.id}:${source.revision}:${source.entry_count}`).join("|"),
-    [dictionary.sources],
-  );
-  const selection = useSelectionTools({
-    enabled: learningAvailable,
-    dictionaryLookupEnabled: settings.value?.dictionary.selection_lookup_enabled ?? true,
-    dictionaryCacheKey,
-    reportError: runtime.reportError,
-  });
-  const learningWorkspace = useLearningWorkspace(page === "learning" && runtime.ready && learningAvailable, runtime.ready && learningAvailable, settings.value);
-  const openLearningPage = useCallback(() => setPage("learning"), [setPage]);
-  const learningActions = useSubtitleLearningActions({
-    workspace: learningWorkspace,
-    clearLookup: selection.clear,
-    openLearningPage,
-  });
+  const selection = NO_SELECTION;
   const chatbox = useChatboxWorkspace(
     settings.value,
     runtime.health?.room_context?.scope_id ?? null,
@@ -155,16 +130,9 @@ export function useAppWorkspace({
   );
   const compactSubtitles = useMemo(() => (
     compactWindow.compact
-      ? subtitlesForCompactView(subtitles.items, selection.target?.context)
+      ? subtitlesForCompactView(subtitles.items)
       : EMPTY_COMPACT_SUBTITLES
-  ), [compactWindow.compact, subtitles.items, selection.target?.context]);
-
-  const openSelectionAiSettings = useCallback(async () => {
-    if (compactWindow.compact && !(await compactWindow.exitCompact())) return;
-    selection.clear();
-    setSettingsInitialCategory("api");
-    setPage("settings");
-  }, [compactWindow.compact, compactWindow.exitCompact, selection.clear, setPage, setSettingsInitialCategory]);
+  ), [compactWindow.compact, subtitles.items]);
 
   const finishOnboarding = useCallback(async (startCapture: boolean) => {
     await onboardingFlow.finish({
@@ -204,14 +172,6 @@ export function useAppWorkspace({
     ...subtitles,
     translationHandler,
   }), [subtitles, translationHandler]);
-  const learning = useMemo(() => ({
-    workspace: learningWorkspace,
-    actions: learningActions,
-  }), [learningActions, learningWorkspace]);
-  const selectionGroup = useMemo(() => ({
-    ...selection,
-    openAiSettings: openSelectionAiSettings,
-  }), [openSelectionAiSettings, selection]);
   const settingsGroup = useMemo(() => ({
     ...settings,
     interfaceScale,
@@ -239,27 +199,22 @@ export function useAppWorkspace({
     compact,
     conversations: conversationsGroup,
     subtitles: subtitlesGroup,
-    learning,
-    selection: selectionGroup,
+    selection,
     settings: settingsGroup,
     providers,
     chatbox,
     integrations,
-    dictionary,
   }), [
     capture,
     chatbox,
     compact,
     conversationsGroup,
-    dictionary,
     integrations,
-    learning,
     locale,
     onboarding,
     playerDisplay,
     providers,
     runtime,
-    selectionGroup,
     settingsGroup,
     subtitlesGroup,
   ]);

@@ -34,16 +34,13 @@ impl ShortcutRecording {
         #[cfg(windows)]
         {
             use tauri::Manager as _;
-            // Attempt both workers even if one cannot acknowledge the transition.
+            // Wait for the OCR worker to release its desktop shortcut.
             let ocr = app.state::<crate::desktop_ocr::Manager>();
-            let vision = app.state::<crate::desktop_vision::Manager>();
             let ocr_result = ocr.set_hotkey_paused(recording);
-            let vision_result = vision.set_hotkey_paused(recording);
-            if let Err(error) = ocr_result.and(vision_result) {
+            if let Err(error) = ocr_result {
                 self.active
                     .store(false, std::sync::atomic::Ordering::Release);
                 let _ = ocr.set_hotkey_paused(false);
-                let _ = vision.set_hotkey_paused(false);
                 return Err(error);
             }
         }

@@ -257,7 +257,6 @@ impl KeyboardMap {
 #[derive(Clone, Copy)]
 enum Action {
     Ocr,
-    Vision,
 }
 
 #[derive(Clone, Copy)]
@@ -407,13 +406,6 @@ impl X11Worker {
                                     tracing::warn!(%error, "Desktop OCR X11 shortcut trigger failed");
                                 }
                             }
-                            Action::Vision => {
-                                if let Err(error) =
-                                    run_app.state::<crate::desktop_vision::Manager>().capture()
-                                {
-                                    tracing::warn!(%error, "Desktop vision X11 shortcut trigger failed");
-                                }
-                            }
                         }
                     });
                 }
@@ -437,7 +429,7 @@ impl X11Worker {
     unsafe fn update(
         &mut self,
         ocr: Option<String>,
-        vision: Option<String>,
+        _vision: Option<String>,
     ) -> Result<Vec<String>, String> {
         let mut desired = Vec::new();
         let ocr_parsed = match ocr.as_deref() {
@@ -448,24 +440,8 @@ impl X11Worker {
             )),
             None => None,
         };
-        let vision_parsed = match vision.as_deref() {
-            Some(raw) => Some((
-                super::shortcut::Shortcut::parse(raw)
-                    .map_err(|_| "desktop_vision.invalid_shortcut")?,
-                raw.to_owned(),
-            )),
-            None => None,
-        };
-        if let (Some((ocr_sc, _)), Some((vision_sc, _))) = (&ocr_parsed, &vision_parsed)
-            && ocr_sc == vision_sc
-        {
-            return Err("desktop_vision.shortcut_conflict".into());
-        }
         if let Some((shortcut, raw)) = ocr_parsed {
             desired.push((Action::Ocr, shortcut, raw));
-        }
-        if let Some((shortcut, raw)) = vision_parsed {
-            desired.push((Action::Vision, shortcut, raw));
         }
         self.desired = desired;
         unsafe { self.apply_grabs() }

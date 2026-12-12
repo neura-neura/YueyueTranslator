@@ -5,6 +5,7 @@ use crate::config::{AppConfig, load_config};
 use crate::{CoreOptions, resolve_config_path};
 
 pub(crate) struct StartupPlan {
+    pub(crate) personal_translator: bool,
     pub(crate) config_path: PathBuf,
     pub(crate) config: AppConfig,
     pub(crate) requested_address: SocketAddr,
@@ -20,8 +21,15 @@ pub(crate) struct StartupPlan {
 }
 
 impl StartupPlan {
-    pub(crate) fn resolve(options: CoreOptions, defer_managed_vad: bool) -> Result<Self, String> {
+    pub(crate) fn resolve(
+        options: CoreOptions,
+        defer_managed_vad: bool,
+        personal_translator: bool,
+    ) -> Result<Self, String> {
         let mut config = load_config(&options.config_path)?;
+        if personal_translator {
+            config.restrict_to_personal_translator();
+        }
 
         let host = options.host.unwrap_or_else(|| config.server.host.clone());
         let port = options.port.unwrap_or(config.server.port);
@@ -63,6 +71,7 @@ impl StartupPlan {
             .with_file_name("custom-local-models.json");
 
         Ok(Self {
+            personal_translator,
             config_path: options.config_path,
             config,
             requested_address,

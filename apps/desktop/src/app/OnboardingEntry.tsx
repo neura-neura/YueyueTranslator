@@ -37,7 +37,7 @@ export function OnboardingEntry({
       <WindowChrome />
       {onboarding.status === "loading" || !settings.value ? (
         <div className="onboarding-loading" role={hasLoadError ? "alert" : "status"} data-tauri-drag-region>
-          <span className="onboarding-loading-mark" data-tauri-drag-region>VRCS</span>
+          <span className="onboarding-loading-mark" data-tauri-drag-region>月月Translator (Formerly Yueyue Translator)</span>
           {hasLoadError ? (
             <InlineAlert tone="error" compact className="onboarding-message error">
               {loadMessage}
@@ -71,7 +71,7 @@ export function OnboardingEntry({
             <Suspense
               fallback={(
                 <div className="onboarding-loading" role="status" data-tauri-drag-region>
-                  <span className="onboarding-loading-mark" data-tauri-drag-region>VRCS</span>
+                  <span className="onboarding-loading-mark" data-tauri-drag-region>月月Translator (Formerly Yueyue Translator)</span>
                   <p data-tauri-drag-region>{t("common.loading")}</p>
                 </div>
               )}

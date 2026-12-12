@@ -71,6 +71,23 @@ pub(super) async fn enforce(
     if request.method() == Method::OPTIONS {
         return next.run(request).await;
     }
+    let path = request.uri().path();
+    if state.config.personal_translator
+        && (path == "/api/dictionary"
+            || [
+                "/api/vrcx/",
+                "/api/external-api/",
+                "/api/mcp/",
+                "/api/vision/",
+                "/api/anki/",
+                "/api/learning/",
+                "/api/dictionaries",
+            ]
+            .iter()
+            .any(|prefix| path.starts_with(prefix)))
+    {
+        return StatusCode::NOT_FOUND.into_response();
+    }
     let required = required_features(request.uri().path(), request.method());
     if required.is_empty() {
         return next.run(request).await;

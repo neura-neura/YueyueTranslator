@@ -189,7 +189,7 @@ export function useAppUpdater(enabled: boolean): AppUpdaterState {
       setDetailsOpen(false);
     }
     try {
-      const available = await checkForAppUpdate(!manual);
+      const available = await checkForAppUpdate(!manual, buildInfo);
       if (generation !== checkGenerationRef.current) return;
       const checkedAt = Date.now();
       setLastCheckedAt(checkedAt);
@@ -229,7 +229,7 @@ export function useAppUpdater(enabled: boolean): AppUpdaterState {
     } finally {
       if (generation === checkGenerationRef.current) busyRef.current = false;
     }
-  }, [buildInfo?.updaterAvailable, loadLiveNotes]);
+  }, [buildInfo, loadLiveNotes]);
 
   useEffect(() => {
     if (!enabled || !preferenceReady || !automaticChecks || !buildInfo?.updaterAvailable) return;

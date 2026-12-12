@@ -13,6 +13,7 @@ import { useVrControlBridge } from "../vr-controls/useVrControlBridge";
 import { useVrPlayerDisplayBridge } from "../vr-controls/useVrPlayerDisplayBridge";
 import { PlayerAudioStartDialog } from "../capture/PlayerAudioStartDialog";
 import { MemoryCompressionDialog } from "../capture/MemoryCompressionControls";
+import { ManualGlossary } from "../glossary/ManualGlossary";
 import { PlatformCapabilitiesContext } from "../core-client/capabilities";
 
 const CompactEntry = lazy(() => import("./CompactEntry").then(
@@ -49,7 +50,7 @@ function App() {
   const [page, setPage] = useState<Page>("live");
   const [settingsInitialCategory, setSettingsInitialCategory] = useState<SettingsCategory>("system");
   useAppTheme();
-  const workspace = useAppWorkspace({ page, setPage, setSettingsInitialCategory });
+  const workspace = useAppWorkspace({ page, setPage });
   const platformOs = workspace.runtime.capabilities.desktop?.os ?? workspace.runtime.capabilities.core?.os;
   const vrSceneCapture = workspace.runtime.capabilities.desktop?.vr.scene_capture.supported === true;
   const networkAvailable = workspace.runtime.ready && workspace.onboarding.status === "complete"
@@ -102,6 +103,7 @@ function App() {
 
   return (
     <PlatformCapabilitiesContext.Provider value={workspace.runtime.capabilities}>
+      <ManualGlossary showFullWindow={() => workspace.compact.compact ? workspace.compact.exitCompact() : Promise.resolve(true)}>
       <VrDashboardBridge
         settings={workspace.settings.value}
         save={workspace.settings.update}
@@ -138,7 +140,6 @@ function App() {
             capture={workspace.capture}
             settings={workspace.settings}
             selection={workspace.selection}
-            learning={workspace.learning}
             chatbox={workspace.chatbox}
             providers={workspace.providers}
           />
@@ -155,6 +156,7 @@ function App() {
         vrchatWarningOpen={workspace.capture.vrchatWarningOpen}
         onCloseVrchatWarning={workspace.capture.closeVrchatWarning}
       />
+      </ManualGlossary>
     </PlatformCapabilitiesContext.Provider>
   );
 }

@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   detect:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/personal/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

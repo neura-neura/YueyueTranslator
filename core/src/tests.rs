@@ -22,6 +22,7 @@ async fn vrchat_chatbox_only_startup_does_not_prepare_audio_models() {
             asr_model_dir: None,
         },
         false,
+        false,
         move |_, _| async move {
             observed.store(true, std::sync::atomic::Ordering::SeqCst);
             Ok(())
@@ -57,6 +58,7 @@ async fn server_segmented_startup_skips_local_vad_preparation() {
                 asr_model_dir: None,
             },
             false,
+            false,
             move |_, _| async move {
                 observed.store(true, std::sync::atomic::Ordering::SeqCst);
                 Ok(())
@@ -91,6 +93,7 @@ async fn vrchat_quit_event_archives_non_empty_active_conversation() {
             vad_model_path: None,
             asr_model_dir: None,
         },
+        false,
         false,
         |_, _| async { Ok(()) },
     )
@@ -1877,6 +1880,7 @@ async fn deferred_vad_does_not_block_core_startup() {
                 asr_model_dir: None,
             },
             true,
+            false,
             move |path, _| async move {
                 assert_eq!(path, expected_model_path);
                 preparation_started_tx.send(()).unwrap();

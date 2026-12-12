@@ -29,22 +29,11 @@ import { WindowChrome } from "../shell/WindowChrome";
 import { LiveView, TopStatus } from "../subtitles/components/SubtitleViews";
 import { RuntimeUpdateNotice } from "../updates/RuntimeUpdateNotice";
 import { UpdateNotice } from "../updates/UpdateNotice";
-import { SelectionToolOverlays } from "./SelectionToolOverlays";
 import type { AppWorkspace } from "./useAppWorkspace";
-import { openDesktopVision } from "../vision/api";
 import { PlayerHistoryControls } from "../subtitles/components/PlayerHistoryControls";
 import { applyPlayerProximity, applyPlayerSourceAction, applyPlayerSourceMode, applyPlayerViewPriority, sourceMode } from "../subtitles/player-controls";
 
-let learningWorkspaceModule: Promise<typeof import("../learning/components/LearningWorkspace")> | undefined;
 let settingsPanelModule: Promise<typeof import("../settings/SettingsPanel")> | undefined;
-
-function loadLearningWorkspace() {
-  learningWorkspaceModule ??= import("../learning/components/LearningWorkspace").catch((error) => {
-    learningWorkspaceModule = undefined;
-    throw error;
-  });
-  return learningWorkspaceModule;
-}
 
 function loadSettingsPanel() {
   settingsPanelModule ??= import("../settings/SettingsPanel").catch((error) => {
@@ -54,9 +43,6 @@ function loadSettingsPanel() {
   return settingsPanelModule;
 }
 
-const LearningWorkspace = lazy(() => loadLearningWorkspace().then(
-  ({ LearningWorkspace }) => ({ default: LearningWorkspace }),
-));
 const SettingsPanel = lazy(() => loadSettingsPanel().then(
   ({ SettingsPanel }) => ({ default: SettingsPanel }),
 ));
@@ -68,7 +54,6 @@ const UpdateDetailsDialog = lazy(() => import("../updates/UpdateDetailsDialog").
 ));
 
 function preloadPage(page: Page) {
-  if (page === "learning") void loadLearningWorkspace().catch(() => undefined);
   if (page === "settings") void loadSettingsPanel().catch(() => undefined);
 }
 
@@ -123,13 +108,11 @@ export function DesktopShell({
     compact,
     conversations,
     subtitles,
-    learning,
     selection,
     settings,
     providers,
     chatbox,
     integrations,
-    dictionary,
     onboarding,
     locale,
     playerDisplay,
@@ -176,22 +159,17 @@ export function DesktopShell({
     page === "live" && !stageTransitioning && !liveScroll.followingLiveSubtitles && !chatbox.open,
     140,
   );
-  const features = settings.value?.features;
   const titleConfig = settings.value?.conversation_titles;
   const titleConfigured = Boolean(titleConfig?.model.trim()
     && providers.catalog.profiles.some((profile) => profile.id === titleConfig.profile_id
       && profile.capabilities.supports_text_generation));
   const [sidebarResizing, setSidebarResizing] = useState(false);
-  const [visionOpenError, setVisionOpenError] = useState(false);
   const [settingsNavigation, setSettingsNavigation] = useState<{
     category: SettingsCategory;
     apiTab?: ApiSettingsTab;
     token: number;
   } | null>(null);
-  const openVision = useCallback(() => {
-    setVisionOpenError(false);
-    void openDesktopVision().catch(() => setVisionOpenError(true));
-  }, []);
+
   const chatboxButtonRef = useRef<HTMLButtonElement | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const previewSidebarWidth = useCallback((width: number) => {
@@ -417,8 +395,7 @@ export function DesktopShell({
           }
         >
 
-            {visionOpenError && <ErrorBanner error={t("visionWindow.errors.openFailed")} retryable={false}
-              onRetry={openVision} onClose={() => setVisionOpenError(false)} />}
+
             {runtime.error && (
               <ErrorBanner
                 error={runtime.error}
@@ -484,58 +461,11 @@ export function DesktopShell({
                   onLoadOlder={subtitles.loadOlder}
                   onSelect={selection.selectText}
                   onTranslate={subtitles.translationHandler}
-                  onAddLearning={features?.learning ? learning.workspace.collectSubtitle : undefined}
-                  onOpenLearning={features?.learning ? learning.actions.openSubtitleLearning : undefined}
-                  onAnalyzeSentence={features?.learning ? learning.actions.analyzeSubtitleSentence : undefined}
-                  onAddLearningSelection={features?.learning ? learning.actions.collectSubtitleSelection : undefined}
-                  onOpenLearningSelection={features?.learning ? learning.actions.openSubtitleSelectionLearning : undefined}
-                  onAnalyzeSelection={features?.learning ? learning.actions.analyzeSubtitleSelection : undefined}
-                  quickAnalyses={features?.learning ? learning.actions.quickAnalyses : undefined}
-                  openQuickAnalysisKey={features?.learning ? learning.actions.openQuickAnalysisKey : undefined}
-                  streamingAnalysisByItem={features?.learning ? learning.workspace.streamingAnalysisByItem : undefined}
-                  onReanalyzeQuickAnalysis={features?.learning ? learning.actions.reanalyzeQuickAnalysis : undefined}
-                  onCancelQuickAnalysis={features?.learning ? learning.actions.cancelQuickAnalysis : undefined}
-                  onOpenQuickAnalysis={features?.learning ? learning.actions.openQuickAnalysis : undefined}
-                  onCloseQuickAnalysis={features?.learning ? learning.actions.closeQuickAnalysis : undefined}
-                  onDismissQuickAnalysisError={features?.learning ? learning.actions.dismissQuickAnalysisError : undefined}
-                  onOpenLearningItem={features?.learning ? learning.actions.openLearningItem : undefined}
-                  ankiEnabled={Boolean(features?.anki && settings.value?.anki.enabled)}
-                  isLearningBusy={learning.actions.isSubtitleLearningBusy}
-                  isLearningCaptured={learning.actions.isSubtitleLearningCaptured}
-                  isLearningSelectionBusy={learning.actions.isSubtitleSelectionLearningBusy}
-                  isLearningSelectionCaptured={learning.actions.isSubtitleSelectionLearningCaptured}
                   translatingSubtitleIds={subtitles.translatingIds}
                   focusedSubtitleId={liveStage.displayedData.focusedSubtitleId}
                   transitionPhase={liveStage.phase}
                 />
               </div>
-            )}
-
-            {page === "learning" && features?.learning && (
-              <SectionErrorBoundary section="learning" resetKey={page}>
-                <Suspense fallback={<PageLoading />}>
-                  <LearningWorkspace
-                    conversation={conversations.selectedConversation}
-                    conversations={conversations.conversations}
-                    activeConversationId={conversations.activeConversation?.id}
-                    onSelectConversation={selectConversation}
-                    subtitles={conversations.selectedSubtitles}
-                    workspace={learning.workspace}
-                    ankiAvailable={features?.anki ?? false}
-                    ankiEnabled={Boolean(features?.anki && settings.value?.anki.enabled)}
-                    onOpenAiSettings={openTitleSettings}
-                    onSelect={selection.selectText}
-                    onTranslate={subtitles.translationHandler}
-                    translatingSubtitleIds={subtitles.translatingIds}
-                    hasOlder={conversations.selectedConversationHasOlder}
-                    loading={conversations.selectedLoading}
-                    loadingOlder={subtitles.loadingOlder}
-                    onLoadOlder={subtitles.loadOlder}
-                    targetViewKey={subtitles.targetViewKey}
-                    committedViewKey={subtitles.committedViewKey}
-                  />
-                </Suspense>
-              </SectionErrorBoundary>
             )}
 
             {page === "settings" && settings.value && (
@@ -552,14 +482,11 @@ export function DesktopShell({
                     devicesError={settings.devices.error}
                     onStartMicrophoneTest={capture.startMicrophoneTest}
                     onStopMicrophoneTest={capture.stopMicrophoneTest}
-                    dictionaries={dictionary.sources}
                     disabled={runtime.health?.capture_requested ?? false}
                     health={runtime.health}
                     modelStatus={runtime.health?.asr_status ?? "unknown"}
                     onRefresh={settings.devices.refresh}
                     onRefreshSettings={settings.refresh}
-                    onImportDictionary={dictionary.importFile}
-                    onDeleteDictionary={dictionary.deleteById}
                     onModelsChanged={settings.asr.refresh}
                     onInterfaceScaleChange={settings.setInterfaceScale}
                     onSave={settings.save}
@@ -601,10 +528,7 @@ export function DesktopShell({
       )}
 
       <BottomDock
-        learningAvailable={features?.learning ?? false}
         chatboxAvailable={settings.value !== null}
-        onVision={features?.visual_question_answering && settings.value?.vision.enabled && settings.value.vision.desktop_enabled ? openVision : undefined}
-        visionDisabled={!runtime.ready || !runtime.capabilities.desktop?.screenshot.available}
         page={page}
         running={runtime.health?.capture_requested ?? false}
         captureDisabled={!runtime.ready || capture.pending || (!runtime.health?.capture_requested && !capture.available)}
@@ -641,11 +565,6 @@ export function DesktopShell({
 
       {!hidden && (
         <>
-          <SelectionToolOverlays
-            selection={selection}
-            learning={learning}
-            ankiEnabled={Boolean(features?.anki && settings.value?.anki.enabled)}
-          />
           <UpdateNotice
             updater={integrations.updater}
             transcriptionRunning={runtime.health?.capture_requested ?? false}

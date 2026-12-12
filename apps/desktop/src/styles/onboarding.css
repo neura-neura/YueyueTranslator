@@ -492,3 +492,7 @@
   .onboarding-actions { align-items: stretch; flex-direction: column; }
   .onboarding-actions > div { justify-content: flex-end; }
 }
+
+.onboarding-brand { gap: 12px; }
+.onboarding-brand strong { color: var(--text); font-size: 15px; }
+.onboarding-brand img { width: 88px; }

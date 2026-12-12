@@ -68,6 +68,9 @@ impl SettingsChangePlan {
             ));
         }
         super::protect_profile_owned_settings(&mut candidate, &current, has_current_revision);
+        if state.config.personal_translator {
+            candidate.restrict_to_personal_translator();
+        }
         validation::validate_candidate(state, &mut candidate, &current).await?;
         Self::build(state, candidate, current, None, true).await
     }
@@ -118,6 +121,9 @@ impl SettingsChangePlan {
         credential_profile: Option<&str>,
         already_validated: bool,
     ) -> ApiResult<Self> {
+        if state.config.personal_translator {
+            candidate.restrict_to_personal_translator();
+        }
         if !already_validated {
             candidate.resolve_model_assignments();
             candidate.clear_changed_inherited_reasoning(&current);

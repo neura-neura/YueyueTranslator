@@ -4,21 +4,17 @@ import { useTranslation } from "react-i18next";
 import { audioSelectionErrors } from "./settings-validation";
 import type { AudioDevice } from "../capture/types";
 import type { Health } from "../core-client/types";
-import type { DictionarySource } from "../dictionary/types";
 import type { Settings } from "./types";
 import { SettingsTabBar } from "./components/SettingsTabBar";
 import { resolveSettingsCategory, visibleSettingsCategories } from "./feature-availability";
-import { useAnkiSettings } from "./hooks/useAnkiSettings";
 import { useAsrModels } from "./hooks/useAsrModels";
 import { useDesktopPreferences } from "./hooks/useDesktopPreferences";
-import { useDictionaryActions } from "./hooks/useDictionaryActions";
 import { useSettingsDraft, type SettingsSaveHandler } from "./hooks/useSettingsDraft";
 import { createDebugRows } from "./settings-derived";
 import { ApiSettingsSection } from "./sections/ApiSettingsSection";
 import type { ApiSettingsTab } from "./sections/ApiSettingsSection";
 import { CaptureSettingsSection } from "./sections/CaptureSettingsSection";
 import { GlossarySettingsSection } from "./sections/GlossarySettingsSection";
-import { LearningSettingsSection } from "./sections/LearningSettingsSection";
 import { RecognitionSettingsSection } from "./sections/RecognitionSettingsSection";
 import { ConnectionSettingsSection } from "./sections/ConnectionSettingsSection";
 import { AboutSettingsSection } from "./sections/AboutSettingsSection";
@@ -46,13 +42,10 @@ export function SettingsPanel({
   devicesError = false,
   onStartMicrophoneTest,
   onStopMicrophoneTest,
-  dictionaries,
   disabled,
   modelStatus,
   onRefresh,
   onRefreshSettings,
-  onImportDictionary,
-  onDeleteDictionary,
   onModelsChanged,
   onInterfaceScaleChange,
   onSave,
@@ -76,16 +69,10 @@ export function SettingsPanel({
   devicesError?: boolean;
   onStartMicrophoneTest: () => Promise<void>;
   onStopMicrophoneTest: () => Promise<void>;
-  dictionaries: DictionarySource[];
   disabled: boolean;
   modelStatus: string;
   onRefresh: () => Promise<void>;
   onRefreshSettings: () => Promise<void>;
-  onImportDictionary: (
-    file: File,
-    onProgress?: (progress: number) => void,
-  ) => Promise<DictionarySource>;
-  onDeleteDictionary: (id: number) => Promise<void>;
   onModelsChanged: () => Promise<void>;
   onInterfaceScaleChange: (value: number) => void;
   onSave: SettingsSaveHandler;
@@ -150,17 +137,6 @@ export function SettingsPanel({
     setApiTab("models");
     setActiveCategory("api");
   };
-  const anki = useAnkiSettings({
-    active: activeCategory === "connections" && settings.features.anki,
-    settings,
-    draftController,
-  });
-  const dictionary = useDictionaryActions({
-    locale,
-    onImport: onImportDictionary,
-    onDelete: onDeleteDictionary,
-  });
-
   const { draft, saveState } = draftController;
   const applySettings: ApplySettings = (update, afterSave, afterError) => draftController.applySettings(
     (current) => applyModelDefaults(update(current)), afterSave, afterError,
@@ -180,7 +156,7 @@ export function SettingsPanel({
     disabled,
     outputDeviceCount: outputDevices.length,
     microphoneDeviceCount: microphoneDevices.length,
-    dictionaryCount: dictionaries.length,
+    dictionaryCount: 0,
     locale,
     t,
   });
@@ -283,52 +259,13 @@ export function SettingsPanel({
         />
       )}
 
-      {activeCategory === "learning" && (
-        <LearningSettingsSection
-          settings={draft}
-          locale={locale}
-          selectionLookupEnabled={draft.dictionary.selection_lookup_enabled}
-          dictionaries={dictionaries}
-          dictionaryBusy={dictionary.busy}
-          dictionaryMessage={dictionary.message}
-          dictionaryMessageError={dictionary.messageError}
-          dictionaryProgress={dictionary.progress}
-          dictionaryFileRef={dictionary.fileInputRef}
-          onSelectionLookupChange={(enabled) => applySettings((current) => ({
-            ...current,
-            dictionary: {
-              ...current.dictionary,
-              selection_lookup_enabled: enabled,
-            },
-          }))}
-          onChooseDictionary={dictionary.choose}
-          onRemoveDictionary={dictionary.remove}
-        />
-      )}
-
       {activeCategory === "connections" && (
         <ConnectionSettingsSection
-          features={settings.features}
           draft={draft}
           health={health}
           saveState={saveState}
           applySettings={applySettings}
           onTest={onTestOsc}
-          anki={{
-            status: anki.status,
-            busy: anki.busy,
-            message: anki.message,
-            portText: anki.portText,
-            portError: anki.portError,
-            deckNames: anki.decks,
-            modelOptions: anki.models,
-            frontFieldOptions: anki.frontFields,
-            backFieldOptions: anki.backFields,
-            onLoadStatus: anki.loadStatus,
-            onSetPortText: anki.setPortText,
-            onCommitPort: anki.commitPort,
-            onUpdate: anki.update,
-          }}
         />
       )}
 

@@ -32,6 +32,24 @@ impl Default for FeatureConfig {
     }
 }
 
+impl AppConfig {
+    pub(crate) fn restrict_to_personal_translator(&mut self) {
+        self.features.learning = false;
+        self.features.anki = false;
+        self.features.vrcx = false;
+        self.features.visual_question_answering = false;
+        self.features.external_api = false;
+        self.features.mcp = false;
+        self.dictionary.selection_lookup_enabled = false;
+        self.anki.enabled = false;
+        self.vrcx.enabled = false;
+        self.vision.enabled = false;
+        self.vision.vr_enabled = false;
+        self.external_api.enabled = false;
+        self.mcp.enabled = false;
+    }
+}
+
 #[derive(Clone, Copy)]
 pub enum FeatureKey {
     Glossary,
@@ -113,6 +131,21 @@ pub fn apply_feature_gates(config: &AppConfig) -> AppConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn personal_translator_restricts_legacy_extras_and_keeps_translation_features() {
+        let mut config = AppConfig::default();
+        config.features.visual_question_answering = true;
+        config.vision.enabled = true;
+        config.vrcx.enabled = true;
+        config.external_api.enabled = true;
+        config.mcp.enabled = true;
+        config.restrict_to_personal_translator();
+        assert!(!config.features.learning && !config.features.anki);
+        assert!(!config.vision.enabled && !config.vision.vr_enabled);
+        assert!(!config.vrcx.enabled && !config.external_api.enabled && !config.mcp.enabled);
+        assert!(config.features.ocr && config.features.vr_overlay && config.features.glossary);
+    }
 
     #[test]
     fn network_capture_master_gates_both_consumers_without_changing_preferences() {

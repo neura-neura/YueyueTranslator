@@ -12,7 +12,6 @@ const COMMANDS: &[&str] = &[
     "player_audio_memory_status",
     "player_audio_set_memory_compression",
     "write_glossary_file",
-    "open_vrcx_repository",
     "open_project_link",
     "diagnostic_status",
     "report_frontend_error",
@@ -46,15 +45,6 @@ const COMMANDS: &[&str] = &[
     "desktop_ocr_status",
     "desktop_ocr_scan",
     "desktop_ocr_close",
-    "desktop_vision_status",
-    "desktop_vision_open",
-    "desktop_vision_capture",
-    "desktop_vision_image",
-    "desktop_vision_start_recording",
-    "desktop_vision_finish_recording",
-    "desktop_vision_ask",
-    "desktop_vision_cancel",
-    "desktop_vision_close",
     #[cfg(all(windows, debug_assertions, feature = "vr-preview"))]
     "vr_preview_open",
     #[cfg(all(windows, debug_assertions, feature = "vr-preview"))]

@@ -8,7 +8,7 @@ fi
 
 format="$1"
 version="$2"
-pkg="/artifacts/VRCS-${version}-linux-x86_64.${format}"
+pkg="/artifacts/YueyueTranslator-${version}-linux-x86_64.${format}"
 
 if [ ! -f "$pkg" ]; then
   echo "Missing package: $pkg" >&2

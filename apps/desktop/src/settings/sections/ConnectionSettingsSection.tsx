@@ -2,52 +2,29 @@ import { useEffect, useState } from "react";
 import { Link, RadioTower, Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { AnkiStatus } from "../../anki/types";
 import type { Health } from "../../core-client/types";
 import type { Settings } from "../types";
-import type { ApplySettings, SaveState, SettingOption } from "../settings-types";
+import type { ApplySettings, SaveState } from "../settings-types";
 import type { ChatboxMessageFormat } from "../../chatbox/types";
 import { isValidChatboxCustomFormat } from "../../chatbox/chatbox";
 import { playerAudioTrackEnabled } from "../../capture/vrchat-network";
 import { PreferenceToggle, Select } from "../SettingsControls";
 import { SettingsDisclosure } from "../components/SettingsDisclosure";
-import { ExternalApiSettingsCard } from "../system/ExternalApiSettingsCard";
-import { DEFAULT_MCP_SETTINGS, McpSettingsCard } from "../system/McpSettingsCard";
-import { VrcxIntegrationSettingsCard } from "../system/VrcxIntegrationSettingsCard";
-import { AnkiSettingsSection } from "./AnkiSettingsSection";
 import { OscInboundSettingsCard } from "./OscInboundSettingsCard";
 import { UniTextSettingsCard } from "./UniTextSettingsCard";
 
 export function ConnectionSettingsSection({
   draft,
-  features,
   health,
   saveState,
   applySettings,
   onTest,
-  anki,
 }: {
   draft: Settings;
-  features: Settings["features"];
   health: Health | null;
   saveState: SaveState;
   applySettings: ApplySettings;
   onTest: () => Promise<void>;
-  anki: {
-    status: AnkiStatus | null;
-    busy: boolean;
-    message: string;
-    portText: string;
-    portError: string;
-    deckNames: string[];
-    modelOptions: SettingOption[];
-    frontFieldOptions: SettingOption[];
-    backFieldOptions: SettingOption[];
-    onLoadStatus: () => Promise<void>;
-    onSetPortText: (value: string) => void;
-    onCommitPort: () => void;
-    onUpdate: <K extends keyof Settings["anki"]>(key: K, value: Settings["anki"][K]) => void;
-  };
 }) {
   const { t } = useTranslation();
   const [portText, setPortText] = useState(String(draft.osc.port));
@@ -136,33 +113,6 @@ export function ConnectionSettingsSection({
     || (runtime?.send_gate === "blocked_mute_unknown" ? health?.vrchat_mute_sync?.last_error : null)
     || message
     || t("settings.osc.statusHint");
-  const updateExternalApi = (patch: Partial<Settings["external_api"]>) => {
-    applySettings((current) => ({
-      ...current,
-      external_api: { ...current.external_api, ...patch },
-    }));
-  };
-  const updateMcp = (patch: Partial<NonNullable<Settings["mcp"]>>) => {
-    applySettings((current) => ({
-      ...current,
-      mcp: {
-        ...DEFAULT_MCP_SETTINGS,
-        ...current.mcp,
-        ...patch,
-        permissions: {
-          ...DEFAULT_MCP_SETTINGS.permissions,
-          ...current.mcp?.permissions,
-          ...patch.permissions,
-        },
-      },
-    }));
-  };
-  const updateVrcx = (patch: Partial<Settings["vrcx"]>) => {
-    applySettings((current) => ({
-      ...current,
-      vrcx: { ...current.vrcx, ...patch },
-    }));
-  };
   const updateUniText = (patch: Partial<Settings["unitext"]>) => {
     applySettings((current) => ({
       ...current,
@@ -377,40 +327,6 @@ export function ConnectionSettingsSection({
           playerAudioEnabled={playerAudioTrackEnabled(draft)}
           onChange={updateUniText}
         />
-        {features.anki && <AnkiSettingsSection
-          draft={draft}
-          status={anki.status}
-          busy={anki.busy}
-          message={anki.message}
-          portText={anki.portText}
-          portError={anki.portError}
-          deckNames={anki.deckNames}
-          modelOptions={anki.modelOptions}
-          frontFieldOptions={anki.frontFieldOptions}
-          backFieldOptions={anki.backFieldOptions}
-          onLoadStatus={anki.onLoadStatus}
-          onSetPortText={anki.onSetPortText}
-          onCommitPort={anki.onCommitPort}
-          onUpdate={anki.onUpdate}
-        />}
-        {features.vrcx && <VrcxIntegrationSettingsCard
-          config={draft.vrcx}
-          saveState={saveState}
-          onChange={updateVrcx}
-        />}
-        {features.external_api && <ExternalApiSettingsCard
-          config={draft.external_api}
-          saveState={saveState}
-          onChange={updateExternalApi}
-        />}
-        {features.mcp && <McpSettingsCard
-          config={draft.mcp}
-          serverPort={draft.server?.port ?? 8766}
-          externalApiEnabled={Boolean(features.external_api && draft.external_api.enabled)}
-          externalApiPort={draft.external_api.port}
-          saveState={saveState}
-          onChange={updateMcp}
-        />}
       </div>
     </div>
   );

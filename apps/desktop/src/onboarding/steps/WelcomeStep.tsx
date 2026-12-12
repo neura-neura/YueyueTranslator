@@ -7,8 +7,7 @@ import { localeCatalog } from "../../i18n/catalog";
 import { Select } from "../../settings/SettingsControls";
 import { DownloadSourceSettings } from "../../settings/system/DownloadSourceSettings";
 import { ThemeSettings } from "../../settings/system/ThemeSettings";
-import type { FeatureSettings, ModelDownloadSource } from "../../settings/types";
-import { FeatureModeSection } from "./FeatureModeSection";
+import type { ModelDownloadSource } from "../../settings/types";
 
 export function WelcomeStep({
   languagePreference,
@@ -17,8 +16,6 @@ export function WelcomeStep({
   playerId,
   onChangePlayerId,
   onCommitPlayerId,
-  features,
-  onUpdateFeatures,
   downloadSource,
   onUpdateDownloadSource,
 }: {
@@ -28,8 +25,6 @@ export function WelcomeStep({
   playerId?: string;
   onChangePlayerId?: (value: string) => void;
   onCommitPlayerId?: () => void;
-  features?: FeatureSettings;
-  onUpdateFeatures?: (update: (current: FeatureSettings) => FeatureSettings) => Promise<boolean>;
   downloadSource: ModelDownloadSource;
   onUpdateDownloadSource: (source: ModelDownloadSource) => void;
 }) {
@@ -92,13 +87,6 @@ export function WelcomeStep({
         variant="onboarding"
         onChange={onUpdateDownloadSource}
       />
-      {features && onUpdateFeatures && (
-        <FeatureModeSection
-          features={features}
-          disabled={busy}
-          onUpdateFeatures={onUpdateFeatures}
-        />
-      )}
     </div>
   );
 }

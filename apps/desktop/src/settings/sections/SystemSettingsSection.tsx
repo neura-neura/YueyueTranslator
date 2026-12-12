@@ -23,7 +23,6 @@ import type { ApplySettings, DebugRow } from "../settings-types";
 import { PreferenceToggle, Select } from "../SettingsControls";
 import { StorageSettingsSection } from "./StorageSettingsSection";
 import { InlineAlert } from "../../shared/ui/InlineAlert";
-import { FeatureSettingsCard } from "../system/FeatureSettingsCard";
 import { DownloadSourceSettings } from "../system/DownloadSourceSettings";
 import { ThemeSettings } from "../system/ThemeSettings";
 import { TimeFormatSettings } from "../system/TimeFormatSettings";
@@ -332,15 +331,6 @@ export function SystemSettingsSection({
           onChange={(patch) => applySettings((current) => ({
             ...current, conversation_titles: { ...current.conversation_titles, ...patch },
           }))} />
-        <FeatureSettingsCard
-          features={draft.features}
-          disabled={false}
-          onUpdate={(update, afterError) => applySettings(
-            (current) => ({ ...current, features: update(current.features) }),
-            undefined,
-            afterError,
-          )}
-        />
         <StorageSettingsSection
           locale={locale}
           draft={draft}

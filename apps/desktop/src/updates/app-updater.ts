@@ -2,17 +2,18 @@ import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 
 import {
   defaultReleaseTagUrl,
+  compareReleaseVersions,
   isNightlyVersion,
   resolveUpdateErrorKey,
   stripPlatformNotesSection,
   type ChangelogVersionEntry,
 } from "./update-notes.ts";
 
-const RELEASE_PAGE_URL = "https://github.com/Dreaminko/VRCS/releases/latest";
-const RELEASE_API_BASE = "https://api.github.com/repos/Dreaminko/VRCS/releases/tags";
-const RELEASES_API_URL = "https://api.github.com/repos/Dreaminko/VRCS/releases?per_page=15";
+const RELEASE_PAGE_URL = "https://github.com/neura-neura/VRCS/releases/latest";
+const RELEASE_API_BASE = "https://api.github.com/repos/neura-neura/VRCS/releases/tags";
+const RELEASES_API_URL = "https://api.github.com/repos/neura-neura/VRCS/releases?per_page=15";
 const RELEASE_TAG_PATTERN = /^[0-9A-Za-z._-]+$/;
-const SAFE_RELEASE_URL_PATTERN = /^https:\/\/github\.com\/Dreaminko\/VRCS\/releases\//i;
+const SAFE_RELEASE_URL_PATTERN = /^https:\/\/github\.com\/neura-neura\/VRCS\/releases\//i;
 
 export interface AppBuildInfo {
   version: string;
@@ -22,6 +23,7 @@ export interface AppBuildInfo {
   packageChannel?: "development" | "installer" | "manual" | "system" | "deb" | "rpm" | "appimage";
   updaterAvailable: boolean;
   canInstall: boolean;
+  signedUpdater?: boolean;
 }
 
 export interface AppUpdateMetadata {
@@ -43,7 +45,12 @@ export async function loadAppBuildInfo(): Promise<AppBuildInfo> {
   if (!isTauri()) {
     return { version: "development", variant: "standard", updaterAvailable: false, canInstall: false };
   }
-  return invoke<AppBuildInfo>("app_build_info");
+  const info = await invoke<AppBuildInfo>("app_build_info");
+  return {
+    ...info,
+    signedUpdater: info.updaterAvailable,
+    updaterAvailable: info.updaterAvailable || info.packageChannel !== "development",
+  };
 }
 
 export async function openReleasePage(url?: string | null): Promise<void> {
@@ -55,8 +62,17 @@ export async function openReleasePage(url?: string | null): Promise<void> {
   window.open(target, "_blank", "noopener,noreferrer");
 }
 
-export async function checkForAppUpdate(background = false): Promise<AppUpdateMetadata | null> {
+export async function checkForAppUpdate(background = false, build?: AppBuildInfo): Promise<AppUpdateMetadata | null> {
   if (!isTauri()) return null;
+  if (build?.signedUpdater === false) {
+    const releases = await fetchGitHubReleases();
+    if (!releases) throw new Error("Could not read 月月Translator releases");
+    const latest = releases
+      .filter((entry) => entry.channel === "stable" && /^\d+\.\d+\.\d+$/.test(entry.version))
+      .sort((left, right) => compareReleaseVersions(right.version, left.version))[0];
+    if (!latest || compareReleaseVersions(latest.version, build.version) <= 0) return null;
+    return { ...latest, currentVersion: build.version };
+  }
   return invoke<AppUpdateMetadata | null>("check_for_update", { background });
 }
 

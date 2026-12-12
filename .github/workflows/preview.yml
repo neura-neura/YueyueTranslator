@@ -59,7 +59,7 @@ jobs:
           $artifactRoot = Join-Path $env:GITHUB_WORKSPACE "preview-artifacts"
           $debugRoot = Join-Path $env:CARGO_TARGET_DIR "debug"
           New-Item -ItemType Directory -Path $artifactRoot -Force | Out-Null
-          Copy-Item -LiteralPath "$debugRoot/vrcs-desktop.exe" -Destination "$artifactRoot/VRCS-preview.exe"
+          Copy-Item -LiteralPath "$debugRoot/YueyueTranslator.exe" -Destination "$artifactRoot/YueyueTranslator-preview.exe"
           Get-ChildItem -LiteralPath $debugRoot -Filter "*.dll" -File -ErrorAction SilentlyContinue | Copy-Item -Destination $artifactRoot
           Copy-Item -LiteralPath "LICENSE", "docs/THIRD_PARTY_NOTICES.md" -Destination $artifactRoot
           $version = (Get-Content -LiteralPath "apps/desktop/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json).version
@@ -68,7 +68,7 @@ jobs:
           Commit: $env:GITHUB_SHA
           Build: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID
 
-          Extract the entire folder and run VRCS-preview.exe. Keep the DLLs beside it.
+          Extract the entire folder and run YueyueTranslator-preview.exe. Keep the DLLs beside it.
           Requires Windows 10/11 x64, WebView2 Runtime, and Microsoft Visual C++ x64 Runtime.
           This unsigned debug build has no automatic updates and uses the existing VRCS data directory.
           Close VRCS before starting the preview.
@@ -76,7 +76,7 @@ jobs:
           $selfTestStdout = Join-Path $env:RUNNER_TEMP "preview-self-test.stdout.log"
           $selfTestStderr = Join-Path $env:RUNNER_TEMP "preview-self-test.stderr.log"
           try {
-            $process = Start-Process -FilePath "$artifactRoot/VRCS-preview.exe" -ArgumentList "--release-self-test" -WorkingDirectory $artifactRoot -PassThru -WindowStyle Hidden `
+            $process = Start-Process -FilePath "$artifactRoot/YueyueTranslator-preview.exe" -ArgumentList "--release-self-test" -WorkingDirectory $artifactRoot -PassThru -WindowStyle Hidden `
               -RedirectStandardOutput $selfTestStdout -RedirectStandardError $selfTestStderr
             $exited = $process.WaitForExit(120000)
             if (-not $exited) {
@@ -107,7 +107,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: VRCS-preview-windows-x64-${{ github.sha }}
+          name: YueyueTranslator-preview-windows-x64-${{ github.sha }}
           path: preview-artifacts/*
           if-no-files-found: error
           retention-days: 7
@@ -149,7 +149,7 @@ jobs:
         run: node scripts/build-linux-release.mjs --preview --max-glibc 2.39
       - uses: actions/upload-artifact@v7
         with:
-          name: VRCS-preview-linux-${{ matrix.arch }}-${{ github.sha }}
+          name: YueyueTranslator-preview-linux-${{ matrix.arch }}-${{ github.sha }}
           path: preview-artifacts/*
           if-no-files-found: error
           retention-days: 7

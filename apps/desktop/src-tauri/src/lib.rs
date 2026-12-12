@@ -2,8 +2,8 @@ mod app_updates;
 mod compact_lock;
 mod desktop_capture;
 mod desktop_ocr;
-mod desktop_vision;
 mod diagnostics;
+mod legacy_profile;
 mod memory_compression;
 pub mod platform_capabilities;
 mod player_audio_elevation;
@@ -103,7 +103,6 @@ struct NativeUiState {
 }
 
 const DEFAULT_CORE_PORT: u16 = 8766;
-const VRCX_REPOSITORY_URL: &str = "https://github.com/Map1en/VRCX-0";
 
 fn available_port() -> Result<u16, String> {
     TcpListener::bind(("127.0.0.1", 0))
@@ -222,11 +221,6 @@ async fn write_glossary_file(
     })
     .await
     .map_err(|error| error.to_string())?
-}
-
-#[tauri::command]
-fn open_vrcx_repository() -> Result<(), String> {
-    open_browser(VRCX_REPOSITORY_URL)
 }
 
 fn project_link(target: &str) -> Result<String, String> {
@@ -377,7 +371,7 @@ fn launch_core(app: &tauri::AppHandle) -> Result<(), String> {
             disarmed: false,
         };
         let started = Instant::now();
-        let result = vrcs_core::start_with_deferred_vad(vrcs_core::CoreOptions {
+        let result = vrcs_core::start_personal_translator(vrcs_core::CoreOptions {
             config_path: options.config_path,
             host: Some("127.0.0.1".into()),
             port: Some(options.port),
@@ -399,11 +393,6 @@ fn launch_core(app: &tauri::AppHandle) -> Result<(), String> {
                 let ocr_service = Some(core.vr_ocr_service());
                 app.state::<desktop_ocr::Manager>()
                     .start(ocr_service.clone(), vr_overlay_config.clone());
-                app.state::<desktop_vision::Manager>().start(
-                    core.vision_service(),
-                    core.subscribe_vision_config(),
-                    vr_overlay_config.clone(),
-                );
                 if let Err(error) = app.state::<vr_overlay::Manager>().start(
                     presentation_events,
                     vr_overlay_config,
@@ -781,7 +770,6 @@ pub(crate) fn prepare_for_exit(app: &tauri::AppHandle) {
         return;
     }
     app.state::<desktop_ocr::Manager>().stop();
-    app.state::<desktop_vision::Manager>().stop();
     let vr_stopped = app.state::<vr_overlay::Manager>().stop();
     let _ = vr_stopped;
     stop_core(app);
@@ -873,12 +861,7 @@ pub fn run() {
     };
     let context = tauri::generate_context!();
     let identifier = &context.config().identifier;
-    // A separately packaged build must not migrate the installed app's profile.
-    let profile_folder = if cfg!(windows) && identifier != "app.vrcs.desktop" {
-        PathBuf::from(identifier).join(".vrcs")
-    } else {
-        PathBuf::from(".vrcs")
-    };
+    let profile_folder = PathBuf::from(identifier);
     let log_dir = diagnostics::desktop_log_dir(&profile_folder);
     let _logging_guard = match vrcs_core::init_tracing(Some(&log_dir)) {
         Ok(guard) => Some(guard),
@@ -943,7 +926,6 @@ pub fn run() {
             memory_compression::player_audio_memory_status,
             memory_compression::player_audio_set_memory_compression,
             write_glossary_file,
-            open_vrcx_repository,
             open_project_link,
             diagnostics::diagnostic_status,
             diagnostics::report_frontend_error,
@@ -987,15 +969,6 @@ pub fn run() {
             desktop_ocr::desktop_ocr_status,
             desktop_ocr::desktop_ocr_scan,
             desktop_ocr::desktop_ocr_close,
-            desktop_vision::desktop_vision_status,
-            desktop_vision::desktop_vision_open,
-            desktop_vision::desktop_vision_capture,
-            desktop_vision::desktop_vision_image,
-            desktop_vision::desktop_vision_start_recording,
-            desktop_vision::desktop_vision_finish_recording,
-            desktop_vision::desktop_vision_ask,
-            desktop_vision::desktop_vision_cancel,
-            desktop_vision::desktop_vision_close
         ])
         .setup(move |app| {
             #[cfg(windows)]
@@ -1003,7 +976,7 @@ pub fn run() {
             tracing::info!(
                 session_id = %app.state::<diagnostics::DiagnosticState>().session_id(),
                 version = %app.package_info().version,
-                "VRCS desktop starting"
+                "月月Translator starting"
             );
             app_updates::register_plugin(app)?;
             // Preference writers save explicitly so a failed Nightly save can roll back.
@@ -1011,8 +984,8 @@ pub fn run() {
                 .disable_auto_save()
                 .build()?;
 
-            let show_item = MenuItem::with_id(app, "show", "Show VRCS", true, None::<&str>)?;
-            let quit_item = MenuItem::with_id(app, "quit", "Quit VRCS", true, None::<&str>)?;
+            let show_item = MenuItem::with_id(app, "show", "Show 月月Translator", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "quit", "Quit 月月Translator", true, None::<&str>)?;
             let tray_menu = Menu::with_items(app, &[&show_item, &quit_item])?;
             let native_ui = app.state::<NativeUiState>();
             *native_ui
@@ -1024,7 +997,7 @@ pub fn run() {
                 .lock()
                 .expect("native UI state lock poisoned") = Some(quit_item.clone());
             let mut tray = TrayIconBuilder::new()
-                .tooltip("VRCS")
+                .tooltip("月月Translator")
                 .menu(&tray_menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id().as_ref() {
@@ -1069,7 +1042,11 @@ pub fn run() {
                 Err(error) => tracing::warn!(%error, "Tray unavailable; closing the main window will exit VRCS"),
             }
 
-            let data_dir = app.path().local_data_dir()?.join(&profile_folder);
+            let local_data = app.path().local_data_dir()?;
+            let data_dir = local_data.join(&profile_folder);
+            if let Err(error) = legacy_profile::import(&data_dir, &local_data.join(".vrcs")) {
+                tracing::warn!(%error, "Could not import the VRCS profile");
+            }
             #[cfg(target_os = "linux")]
             {
                 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
@@ -1090,7 +1067,6 @@ pub fn run() {
             #[cfg(any(windows, linux_vr))]
             app.manage(vr_overlay::surface::SurfaceHub::default());
             app.manage(desktop_ocr::Manager::new(app.handle().clone()));
-            app.manage(desktop_vision::Manager::new(app.handle().clone()));
             app.manage(CoreRuntime {
                 handle: Mutex::new(None),
                 launch_task: Mutex::new(None),
@@ -1132,14 +1108,6 @@ pub fn run() {
                 && let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
                     window.app_handle().state::<desktop_ocr::Manager>().close();
-                }
-            if window.label() == "vision"
-                && let WindowEvent::CloseRequested { api, .. } = event {
-                    api.prevent_close();
-                    window
-                        .app_handle()
-                        .state::<desktop_vision::Manager>()
-                        .close();
                 }
             if window.label() == "main" {
                 if matches!(event, WindowEvent::Destroyed) {

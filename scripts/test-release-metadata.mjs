@@ -78,7 +78,7 @@ function buildRpmFixture(root, arch, artifact, payloadArch = arch) {
   copyFileSync(join(rpmTop, "RPMS", arch, `vrcs-${version}-1.${arch}.rpm`), artifact);
 }
 function packageFixture(root, target) {
-  const artifact = join(root, `VRCS-${version}-${target.suffix}`);
+  const artifact = join(root, `YueyueTranslator-${version}-${target.suffix}`);
   if (target.channel === "deb") {
     const directory = join(root, `deb-${target.arch}`);
     mkdirSync(join(directory, "DEBIAN"), { recursive: true });
@@ -152,7 +152,7 @@ test("rejects fabricated updater signature on deb or rpm packages", { skip: !lin
 for (const mutation of ["empty signature", "wrong signature", "modified package", "wrong architecture"]) {
   test(`rejects ${mutation} before publishing updater metadata`, { skip: !linux }, (t) => {
     const root = complete(t);
-    const artifact = join(root, `VRCS-${version}-linux-x86_64.AppImage`);
+    const artifact = join(root, `YueyueTranslator-${version}-linux-x86_64.AppImage`);
     if (mutation === "empty signature") writeFileSync(`${artifact}.sig`, " ");
     if (mutation === "wrong signature") writeFileSync(`${artifact}.sig`, signature(Buffer.from("different package")));
     if (mutation === "modified package") writeFileSync(artifact, Buffer.concat([readFileSync(artifact), Buffer.from("modified")]));
@@ -172,14 +172,14 @@ test("deb control architecture cannot conceal a wrong ELF payload", { skip: !lin
 test("rpm header architecture cannot conceal a wrong ELF payload", { skip: !linux }, (t) => {
   const root = fixture(t);
   const target = releaseTargets.find((target) => target.channel === "rpm" && target.arch === "x86_64");
-  const artifact = join(root, `VRCS-${version}-${target.suffix}`);
+  const artifact = join(root, `YueyueTranslator-${version}-${target.suffix}`);
   buildRpmFixture(root, "x86_64", artifact, "aarch64");
   assert.throws(() => validatePackage(artifact, target), /ELF architecture/);
 });
 test("unsigned local AppImages have no fabricated signature", { skip: !linux }, (t) => {
   const root = fixture(t);
   const target = releaseTargets.find((target) => target.channel === "appimage");
-  writeFileSync(join(root, `VRCS-${version}-${target.suffix}`), appimage(root, target.arch));
+  writeFileSync(join(root, `YueyueTranslator-${version}-${target.suffix}`), appimage(root, target.arch));
   const manifest = JSON.parse(readFileSync(writeTargetManifest({ root, version, ...target }), "utf8"));
   assert.equal(manifest.signature, null);
 });
@@ -241,10 +241,10 @@ test("updater verifies both payload and trusted comment signatures", () => {
 
 test("publishAssetNames lists only the installers, SHA256SUMS.txt, and latest.json", () => {
   assert.deepEqual(publishAssetNames(version), [
-    `VRCS-${version}-windows-x64.exe`,
-    `VRCS-${version}-linux-x86_64.deb`,
-    `VRCS-${version}-linux-x86_64.rpm`,
-    `VRCS-${version}-linux-x86_64.AppImage`,
+    `YueyueTranslator-${version}-windows-x64.exe`,
+    `YueyueTranslator-${version}-linux-x86_64.deb`,
+    `YueyueTranslator-${version}-linux-x86_64.rpm`,
+    `YueyueTranslator-${version}-linux-x86_64.AppImage`,
     "SHA256SUMS.txt",
     "latest.json",
   ]);
@@ -263,8 +263,8 @@ test("stagePublishAssets isolates publishable files and rejects overlapping or i
     "linux-x86_64-appimage.manifest.json",
     "linux-x86_64.ldd.txt",
     "linux-x86_64-deb.runtime.json",
-    `VRCS-${version}-windows-x64.exe.sig`,
-    `VRCS-${version}-windows-x64.exe.sha256`,
+    `YueyueTranslator-${version}-windows-x64.exe.sig`,
+    `YueyueTranslator-${version}-windows-x64.exe.sha256`,
   ]) {
     writeFileSync(join(root, extra), `extra:${extra}`);
   }
@@ -351,14 +351,14 @@ test("formatCommitChangelog groups conventional commits and omits noisy entries"
     ],
     {
       heading: "VRCS 0.4.1-nightly.20261125",
-      compareUrl: "https://github.com/Dreaminko/VRCS/compare/0.4.0...abc",
+      compareUrl: "https://github.com/neura-neura/VRCS/compare/0.4.0...abc",
     },
   );
   assert.match(notes, /### Features\n- \*\*desktop\*\*: add update details dialog \(`1234567`\)/);
   assert.match(notes, /### Fixes\n- \*\*core\*\*: prevent audio stall \(`abcdef1`\)/);
   assert.doesNotMatch(notes, /rustfmt/);
   assert.doesNotMatch(notes, /Merge pull request/);
-  assert.match(notes, /\[Full Changelog\]\(https:\/\/github\.com\/Dreaminko\/VRCS\/compare\/0\.4\.0\.\.\.abc\)/);
+  assert.match(notes, /\[Full Changelog\]\(https:\/\/github\.com\/neura-neura\/VRCS\/compare\/0\.4\.0\.\.\.abc\)/);
 });
 
 test("resolveReleaseNotes prefers explicit notes, notesFile, then docs/CHANGELOG.md", (t) => {
@@ -392,7 +392,7 @@ test("buildNightlyNotes includes build date, commit list, and compare link", () 
     date: "2026-11-25",
     sha: "0123456789abcdef0123456789abcdef01234567",
     baseRef: "0.4.0",
-    repository: "Dreaminko/VRCS",
+    repository: "neura-neura/VRCS",
     commits: [{ sha: "0123456789abcdef", subject: "feat(updates): show real notes" }],
   });
   assert.match(notes, /VRCS 0\.4\.1-nightly\.20261125 Nightly \(2026-11-25, `0123456`\)/);

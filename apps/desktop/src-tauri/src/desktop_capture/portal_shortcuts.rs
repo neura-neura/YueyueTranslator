@@ -170,8 +170,7 @@ fn configured_bindings(app: &AppHandle) -> (Option<String>, Option<String>) {
     (
         app.state::<crate::desktop_ocr::Manager>()
             .shortcut_binding(),
-        app.state::<crate::desktop_vision::Manager>()
-            .shortcut_binding(),
+        None,
     )
 }
 
@@ -235,14 +234,6 @@ async fn start_registration(
                             if let Err(error) = event_app.state::<crate::desktop_ocr::Manager>().scan()
                             {
                                 tracing::warn!(%error, "Desktop OCR portal shortcut trigger failed");
-                            }
-                        }
-                        "vision" => {
-                            if let Err(error) = event_app
-                                .state::<crate::desktop_vision::Manager>()
-                                .capture()
-                            {
-                                tracing::warn!(%error, "Desktop vision portal shortcut trigger failed");
                             }
                         }
                         _ => {}

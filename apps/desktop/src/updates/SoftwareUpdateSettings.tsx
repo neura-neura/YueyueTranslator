@@ -173,7 +173,7 @@ export function SoftwareUpdateSettings({
         disabled={!updater.buildInfo?.updaterAvailable || !updater.preferenceReady || busy}
         onChange={(enabled) => void updater.setAutomaticChecks(enabled)}
       />
-      {updater.buildInfo?.os !== "linux" && (
+      {updater.buildInfo?.os !== "linux" && updater.buildInfo?.signedUpdater !== false && (
         <>
           <PreferenceToggle
             title={t("updates.receiveNightlyUpdates")}

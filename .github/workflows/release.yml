@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches:
-      - main
+      - personal/main
     tags:
       - "[0-9]*.[0-9]*.[0-9]*"
     paths:
@@ -19,7 +19,7 @@ on:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/personal/main' }}
 
 permissions:
   contents: read
@@ -58,7 +58,7 @@ jobs:
     needs: [ci-status, validate]
     if: >-
       ${{ !cancelled() && (
-          github.ref == 'refs/heads/main' ||
+          github.ref == 'refs/heads/personal/main' ||
           (startsWith(github.ref, 'refs/tags/') &&
             needs.ci-status.result == 'success' &&
             (needs.ci-status.outputs.reuse == 'true' || needs.validate.result == 'success'))
@@ -81,7 +81,7 @@ jobs:
         id: cache
         with:
           shared-key: release-windows-x64-vulkan
-          save-if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/') }}
+          save-if: ${{ github.ref == 'refs/heads/personal/main' || startsWith(github.ref, 'refs/tags/') }}
           workspaces: . -> .build
 
       - uses: actions/setup-node@v6
@@ -93,7 +93,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: npm ci
       - name: Warm release dependency cache
-        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/personal/main' && steps.cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path apps/desktop/dist -Force | Out-Null
@@ -123,7 +123,7 @@ jobs:
     needs: [ci-status, validate]
     if: >-
       ${{ !cancelled() && (
-          github.ref == 'refs/heads/main' ||
+          github.ref == 'refs/heads/personal/main' ||
           (startsWith(github.ref, 'refs/tags/') &&
             needs.ci-status.result == 'success' &&
             (needs.ci-status.outputs.reuse == 'true' || needs.validate.result == 'success'))
@@ -149,7 +149,7 @@ jobs:
         with:
           shared-key: release-linux-${{ matrix.arch }}-vulkan
           key: ${{ hashFiles('scripts/install-linux-deps.sh') }}
-          save-if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/') }}
+          save-if: ${{ github.ref == 'refs/heads/personal/main' || startsWith(github.ref, 'refs/tags/') }}
           workspaces: . -> .build
       - name: Install native desktop dependencies
         if: startsWith(github.ref, 'refs/tags/') || steps.cache.outputs.cache-hit != 'true'
@@ -163,7 +163,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: npm ci
       - name: Warm native dependency cache
-        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/personal/main' && steps.cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p apps/desktop/dist
           printf '<!doctype html>\n' > apps/desktop/dist/index.html
@@ -269,7 +269,7 @@ jobs:
 
           Windows 10/11 x64 and Linux x86_64 (\`.deb\`, \`.rpm\`, and \`.AppImage\`) packages for VRCS.
 
-          - \`VRCS-${GITHUB_REF_NAME}-windows-x64.exe\` supports cloud recognition and managed local Qwen ASR on CPU or Vulkan. A compatible GPU and graphics driver are required for Vulkan.
+          - \`YueyueTranslator-${GITHUB_REF_NAME}-windows-x64.exe\` supports cloud recognition and managed local Qwen ASR on CPU or Vulkan. A compatible GPU and graphics driver are required for Vulkan.
           - Local recognition models and the Qwen runtime are downloaded through recognition settings. Cloud recognition does not require the Qwen runtime.
           - Linux packages target Ubuntu 24.04+ (\`glibc 2.39+\`) x86_64: \`.deb\` covers Ubuntu 24.04+ and Debian 13+ derivatives, \`.rpm\` uses standard SONAME/file dependencies for Fedora/Nobara/Bazzite/RHEL-family 10/openSUSE Tumbleweed/Mageia, and \`.AppImage\` provides portable execution.
           - Linux system packages (\`.deb\` and \`.rpm\`) update through the package manager or manual download, not the AppImage updater.
