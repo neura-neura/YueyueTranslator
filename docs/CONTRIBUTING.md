@@ -1,6 +1,6 @@
-# Contributing to VRCS
+# Contributing to 月月Translator
 
-Thank you for helping improve VRCS.
+Thank you for helping improve 月月Translator.
 
 By contributing, you agree that your contributions are licensed under the
 [GNU Affero General Public License v3.0](../LICENSE) (`AGPL-3.0-only`).

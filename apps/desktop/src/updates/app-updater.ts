@@ -9,11 +9,11 @@ import {
   type ChangelogVersionEntry,
 } from "./update-notes.ts";
 
-const RELEASE_PAGE_URL = "https://github.com/neura-neura/VRCS/releases/latest";
-const RELEASE_API_BASE = "https://api.github.com/repos/neura-neura/VRCS/releases/tags";
-const RELEASES_API_URL = "https://api.github.com/repos/neura-neura/VRCS/releases?per_page=15";
+const RELEASE_PAGE_URL = "https://github.com/neura-neura/YueyueTranslator/releases/latest";
+const RELEASE_API_BASE = "https://api.github.com/repos/neura-neura/YueyueTranslator/releases/tags";
+const RELEASES_API_URL = "https://api.github.com/repos/neura-neura/YueyueTranslator/releases?per_page=15";
 const RELEASE_TAG_PATTERN = /^[0-9A-Za-z._-]+$/;
-const SAFE_RELEASE_URL_PATTERN = /^https:\/\/github\.com\/neura-neura\/VRCS\/releases\//i;
+const SAFE_RELEASE_URL_PATTERN = /^https:\/\/github\.com\/neura-neura\/YueyueTranslator\/releases\//i;
 
 export interface AppBuildInfo {
   version: string;
@@ -132,7 +132,7 @@ export async function fetchGitHubReleases(
       const tagName = record.tag_name.trim();
       if (!tagName) continue;
 
-      let version = tagName.replace(/^v(?=\d)/i, "");
+      let version = tagName.replace(/^(?:yueyue-)?v(?=\d)/i, "");
       if (/^nightly-/i.test(tagName)) {
         const nameMatch = typeof record.name === "string"
           ? /\b(\d+\.\d+\.\d+-nightly\.\d{8})\b/.exec(record.name)

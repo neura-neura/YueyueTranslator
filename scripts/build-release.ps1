@@ -79,7 +79,7 @@ function Write-ReleaseTauriConfig {
     $releaseConfig | Add-Member -Force -NotePropertyName "plugins" -NotePropertyValue ([PSCustomObject]@{
         updater = [PSCustomObject]@{
             pubkey = $PublicKey
-            endpoints = @("https://github.com/neura-neura/VRCS/releases/latest/download/latest.json")
+            endpoints = @("https://github.com/neura-neura/YueyueTranslator/releases/latest/download/latest.json")
         }
     })
     $releaseConfigJson = $releaseConfig | ConvertTo-Json -Depth 10

@@ -7,8 +7,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Adding or updating a language in VRCS is a file-only contribution—you can also submit a PR directly following [docs/LOCALIZATION.md](https://github.com/Dreaminko/VRCS/blob/main/docs/LOCALIZATION.md).
-        在 VRCS 中新增或修改界面翻译仅需改动语言 JSON 文件，也欢迎直接参考翻译指南提交 PR。
+        Adding or updating a language in 月月Translator is a file-only contribution—you can also submit a PR directly following [docs/LOCALIZATION.md](https://github.com/neura-neura/YueyueTranslator/blob/main/docs/LOCALIZATION.md).
+        在 月月Translator 中新增或修改界面翻译仅需改动语言 JSON 文件，也欢迎直接参考翻译指南提交 PR。
 
   - type: dropdown
     id: type

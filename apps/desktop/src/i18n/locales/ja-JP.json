@@ -86,6 +86,7 @@
       "page": "ページ"
     },
     "common": {
+      "openBrowserFailed": "ブラウザーを開けませんでした。後でもう一度お試しください。",
       "autoSelect": "自動選択",
       "available": "利用可能",
       "checking": "確認中…",
@@ -1219,20 +1220,8 @@
       },
       "about": {
         "version": "バージョン {{version}}",
-        "contributors": "貢献者",
-        "thanks": "月月Translator に貢献してくださる皆さまに感謝します。",
-        "failed": "貢献者を読み込めませんでした。後でもう一度お試しください。",
-        "rateLimited": "GitHub のリクエスト上限に達しました。後でもう一度お試しください。",
-        "cached": "保存済みの一覧を表示しています。",
-        "empty": "表示できる貢献者はまだいません。",
-        "community": "プロジェクトとコミュニティ",
-        "openFailed": "ブラウザーを開けませんでした。後でもう一度お試しください。",
-        "links": {
-          "github": "GitHub",
-          "discord": "Discord",
-          "qq": "QQ グループ",
-          "vrchat": "VRChat Group"
-        }
+        "description": "ライブ字幕、翻訳、マイ用語集を搭載。neura がメンテナンスしています。",
+        "credit": "Dreaminko と貢献者による VRCS をベースにしています。ライセンスは AGPL-3.0 です。"
       },
       "vrOverlay": {
         "title": "VR Overlay",

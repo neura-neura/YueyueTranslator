@@ -369,7 +369,7 @@ try {
   config.bundle.active = !preview;
   config.bundle.targets = preview ? ["deb"] : channels;
   config.bundle.createUpdaterArtifacts = channels.includes("appimage") && signed;
-  if (signed) config.plugins = { updater: { pubkey: process.env.TAURI_UPDATER_PUBLIC_KEY, endpoints: ["https://github.com/neura-neura/VRCS/releases/latest/download/latest.json"] } };
+  if (signed) config.plugins = { updater: { pubkey: process.env.TAURI_UPDATER_PUBLIC_KEY, endpoints: ["https://github.com/neura-neura/YueyueTranslator/releases/latest/download/latest.json"] } };
   const buildConfig = structuredClone(config);
   if (skipFrontendBuild) {
     buildConfig.build = { ...buildConfig.build, beforeBuildCommand: "" };

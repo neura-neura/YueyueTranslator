@@ -221,7 +221,7 @@ export function resolveReleaseNotes({
   notesFile,
   changelogPath,
   repoRoot = ".",
-  repository = "neura-neura/VRCS",
+  repository = "neura-neura/YueyueTranslator",
 }) {
   requireVersion(version);
   if (typeof notes === "string" && notes.trim()) return notes.trim();
@@ -274,7 +274,7 @@ export function aggregateRelease({
   root,
   version,
   publicKey,
-  repository = "neura-neura/VRCS",
+  repository = "neura-neura/YueyueTranslator",
   now = new Date(),
   publishDir,
   notes,
@@ -317,8 +317,8 @@ export function aggregateRelease({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, ...args] = process.argv.slice(2);
   if (command === "target") console.log(writeTargetManifest({ root: args[0], version: args[1], os: args[2], arch: args[3], channel: args[4] }));
-  else if (command === "aggregate") console.log(aggregateRelease({ root: args[0], version: args[1], publicKey: process.env.TAURI_UPDATER_PUBLIC_KEY, repository: process.env.GITHUB_REPOSITORY || "neura-neura/VRCS", publishDir: args[2], notesFile: args[3] || process.env.RELEASE_NOTES_FILE }));
-  else if (command === "release-notes") console.log(resolveReleaseNotes({ version: args[0], repoRoot: args[1] || ".", repository: process.env.GITHUB_REPOSITORY || "neura-neura/VRCS" }));
+  else if (command === "aggregate") console.log(aggregateRelease({ root: args[0], version: args[1], publicKey: process.env.TAURI_UPDATER_PUBLIC_KEY, repository: process.env.GITHUB_REPOSITORY || "neura-neura/YueyueTranslator", publishDir: args[2], notesFile: args[3] || process.env.RELEASE_NOTES_FILE }));
+  else if (command === "release-notes") console.log(resolveReleaseNotes({ version: args[0], repoRoot: args[1] || ".", repository: process.env.GITHUB_REPOSITORY || "neura-neura/YueyueTranslator" }));
   else if (command === "check-version") checkProjectVersion(args[0], args[1] || ".");
   else throw new Error("Usage: release-metadata.mjs target ROOT VERSION OS ARCH CHANNEL | aggregate ROOT VERSION [PUBLISH_DIR] [NOTES_FILE] | release-notes VERSION [ROOT] | check-version VERSION [ROOT]");
 }

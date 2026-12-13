@@ -30,7 +30,7 @@ export function AlibabaQuotaHelp({ detail, region, provider, onChangeSource }: {
         void invoke("open_project_link", { target }).catch(() => setOpenFailed(true));
       }}>{t("settings.recognition.quotaGuide")}</a>
     </div>
-    {openFailed && <small role="status">{t("settings.about.openFailed")}</small>}
+    {openFailed && <small role="status">{t("common.openBrowserFailed")}</small>}
     {detail && <details><summary>{t("visionWindow.errorDetail")}</summary><code>{detail}</code></details>}
   </div>;
 }

@@ -1,12 +1,14 @@
 <p align="center">
-  <img src="apps/desktop/public/logos/yueyue-wordmark.png" width="168" height="168" alt="月月Translator logo, with lavender lettering and a pastel yellow moon">
+  <img src="branding/readme-night-sky.webp" width="100%" alt="The 月月Translator logo floating among golden stars and lavender clouds">
 </p>
 
 # 月月Translator (Formerly Yueyue Translator)
 
-Live captions and translation for your microphone and desktop audio, with a floating subtitle window, screen OCR, a SteamVR overlay, and a personal glossary. This edition is maintained on [`personal/main`](https://github.com/neura-neura/VRCS/tree/personal/main).
+Live captions and translation for your microphone and desktop audio, with a floating subtitle window, screen OCR, a SteamVR overlay, and a personal glossary.
 
-**[Download 月月Translator 0.5.0 for Windows x64](https://github.com/neura-neura/VRCS/releases/download/yueyue-v0.5.0/YueyueTranslator-0.5.0-windows-x64.exe)** · [Release notes](https://github.com/neura-neura/VRCS/releases/tag/yueyue-v0.5.0)
+**[Download 月月Translator 0.5.0 for Windows x64](https://github.com/neura-neura/YueyueTranslator/releases/download/yueyue-v0.5.0/YueyueTranslator-0.5.0-windows-x64.exe)** · [Release notes](https://github.com/neura-neura/YueyueTranslator/releases/tag/yueyue-v0.5.0)
+
+🌙 [Floating subtitles](#floating-subtitles) · ✦ [My Glossary](#my-glossary) · 🎧 [Recognition and VR](#recognition-translation-and-vr) · [Migration](#settings-and-migration-from-vrcs)
 
 ## Install and start translating
 
@@ -14,7 +16,7 @@ Live captions and translation for your microphone and desktop audio, with a floa
 2. Choose your microphone or desktop audio in **Audio**. Configure speech recognition under **Recognition**, then choose your target languages under **Translation**.
 3. Start capture from **Live Subtitles**. Use **Subtitle mode** in the bottom dock for a floating window, or turn on the **VR Overlay** for captions in your headset.
 
-The Windows installer is unsigned. This release installs manually from [GitHub Releases](https://github.com/neura-neura/VRCS/releases). **Software Updates** points to this fork, and in-app installation requires a signed update package.
+The Windows installer is unsigned. This release installs manually from [GitHub Releases](https://github.com/neura-neura/YueyueTranslator/releases). **Software Updates** points to this fork, and in-app installation requires a signed update package.
 
 ## Floating subtitles
 
@@ -23,9 +25,10 @@ The Windows installer is unsigned. This release installs manually from [GitHub R
 - Press **Ctrl + Alt + L** again to restore the controls. Change the shortcut under **Settings → System → Subtitle window lock shortcut**.
 - Use **Aa** to enter a numeric font size. The **underlined A** previews **None**, **Outline**, **Depressed**, **Drop shadow**, and **Raised**. Your choice is saved. The toolbar also lets you adjust background opacity, use a transparent background, and toggle always-on-top.
 
-![Dark lavender subtitle overlay with all five text-edge previews visible](docs/screenshots/subtitle-edge-styles.png)
-
-![Locked subtitle overlay showing the speaker and captions](docs/screenshots/subtitle-mode-locked.png)
+| ✦ Subtitle styles | 🌙 Locked overlay |
+| :---: | :---: |
+| <img src="docs/screenshots/subtitle-edge-styles.png" alt="Dark lavender subtitle overlay with all five text-edge previews visible" width="420"> | <img src="docs/screenshots/subtitle-mode-locked.png" alt="Locked overlay showing the speaker and captions" width="420"> |
+| Preview the five text edges. | Keep the captions in view while you play. |
 
 ## My Glossary
 
@@ -33,7 +36,10 @@ Select a word or phrase in the original or translated captions, right-click, and
 
 Open **My glossary** from the bottom dock to add terms manually, edit or delete entries, search words and notes, or filter by language. Entries are stored locally.
 
-![The dedicated My glossary page with example English, Spanish, and Japanese entries](docs/screenshots/my-glossary.png)
+| ✦ My Glossary |
+| :---: |
+| <img src="docs/screenshots/my-glossary.png" width="820" alt="The dedicated My Glossary page with example English, Spanish, and Japanese entries"> |
+| Your words, phrases, and notes in one place. |
 
 ## Recognition, translation, and VR
 
@@ -41,13 +47,6 @@ Open **My glossary** from the bottom dock to add terms manually, edit or delete 
 - **Long pauses.** For managed local Qwen ASR, enable **Keep Qwen ASR loaded** in **Recognition** to keep the model in memory during silence. With that option off, idle unloading frees memory and the existing capture session can resume when audio returns.
 - **Headset and screen features.** The VR overlay, screen OCR, VRChat audio, Chatbox, and OSC controls are available in the personal edition.
 - **Focused feature set.** This edition removes the Learning AI dictionary workflow, Anki, Visual Questions, MCP Server, External API, and VRCX integration from the user interface. The square moon logo and lavender accents are used across the light and dark themes and the VR overlay.
-
-<details>
-<summary>About screen and project identity</summary>
-
-![About screen with the square logo, version 0.5.0, and the personal branch link](docs/screenshots/about.png)
-
-</details>
 
 ## Settings and migration from VRCS
 
@@ -63,12 +62,12 @@ On first run, 月月Translator can copy settings, local models, and runtimes fro
 Install Node.js 24+, Rustup, CMake, and Visual Studio Build Tools with the **Desktop development with C++** workload to run the app from source on Windows.
 
 ```powershell
-git clone --branch personal/main https://github.com/neura-neura/VRCS.git
-cd VRCS
+git clone https://github.com/neura-neura/YueyueTranslator.git
+cd YueyueTranslator
 npm install
 npm run dev
 ```
 
 Use `npm run dev:vulkan` for the Vulkan desktop build or `npm run dev:core` for the standalone Core. See the [contribution guide](docs/CONTRIBUTING.md) for development checks.
 
-Based on [Dreaminko/VRCS](https://github.com/Dreaminko/VRCS). The source is licensed under [AGPL-3.0](LICENSE).
+Maintained by [neura](https://github.com/neura-neura). Based on [Dreaminko/VRCS](https://github.com/Dreaminko/VRCS) and its contributors. The source is licensed under [AGPL-3.0](LICENSE).

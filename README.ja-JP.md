@@ -6,6 +6,6 @@
 
 初回起動時に VRCS の設定とモデルを独立したプロファイルにコピーできます。
 
-[ソースブランチ](https://github.com/neura-neura/VRCS/tree/personal/main) · [リリース](https://github.com/neura-neura/VRCS/releases) · [English](README.md)
+[ソースブランチ](https://github.com/neura-neura/YueyueTranslator/tree/main) · [リリース](https://github.com/neura-neura/YueyueTranslator/releases) · [English](README.md)
 
 [Dreaminko/VRCS](https://github.com/Dreaminko/VRCS) · [AGPL-3.0](LICENSE)

@@ -489,7 +489,7 @@ export interface ChangelogVersionEntry {
   releaseUrl: string;
 }
 
-export const RELEASE_TAG_BASE_URL = "https://github.com/neura-neura/VRCS/releases/tag/";
+export const RELEASE_TAG_BASE_URL = "https://github.com/neura-neura/YueyueTranslator/releases/tag/";
 
 const CHANGELOG_HEADING_PATTERN = /^##\s+\[?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]?(?:\s*[-–—]\s*(\d{4}-\d{2}-\d{2}))?\s*$/;
 const SEMVER_SORT_PATTERN = /^v?(\d+)\.(\d+)\.(\d+)(?:-nightly\.(\d{8}))?$/;

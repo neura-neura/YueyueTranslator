@@ -351,14 +351,14 @@ test("formatCommitChangelog groups conventional commits and omits noisy entries"
     ],
     {
       heading: "VRCS 0.4.1-nightly.20261125",
-      compareUrl: "https://github.com/neura-neura/VRCS/compare/0.4.0...abc",
+      compareUrl: "https://github.com/neura-neura/YueyueTranslator/compare/0.4.0...abc",
     },
   );
   assert.match(notes, /### Features\n- \*\*desktop\*\*: add update details dialog \(`1234567`\)/);
   assert.match(notes, /### Fixes\n- \*\*core\*\*: prevent audio stall \(`abcdef1`\)/);
   assert.doesNotMatch(notes, /rustfmt/);
   assert.doesNotMatch(notes, /Merge pull request/);
-  assert.match(notes, /\[Full Changelog\]\(https:\/\/github\.com\/neura-neura\/VRCS\/compare\/0\.4\.0\.\.\.abc\)/);
+  assert.match(notes, /\[Full Changelog\]\(https:\/\/github\.com\/neura-neura\/YueyueTranslator\/compare\/0\.4\.0\.\.\.abc\)/);
 });
 
 test("resolveReleaseNotes prefers explicit notes, notesFile, then docs/CHANGELOG.md", (t) => {
@@ -392,10 +392,10 @@ test("buildNightlyNotes includes build date, commit list, and compare link", () 
     date: "2026-11-25",
     sha: "0123456789abcdef0123456789abcdef01234567",
     baseRef: "0.4.0",
-    repository: "neura-neura/VRCS",
+    repository: "neura-neura/YueyueTranslator",
     commits: [{ sha: "0123456789abcdef", subject: "feat(updates): show real notes" }],
   });
-  assert.match(notes, /VRCS 0\.4\.1-nightly\.20261125 Nightly \(2026-11-25, `0123456`\)/);
+  assert.match(notes, /月月Translator 0\.4\.1-nightly\.20261125 Nightly \(2026-11-25, `0123456`\)/);
   assert.match(notes, /\*\*updates\*\*: show real notes/);
   assert.match(notes, /0\.4\.0\.\.\.0123456789abcdef0123456789abcdef01234567/);
 });

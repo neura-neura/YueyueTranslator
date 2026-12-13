@@ -37,7 +37,7 @@ if ($BuildDate -cnotmatch '^\d{4}-\d{2}-\d{2}$' -or
     throw 'Nightly metadata requires a matching version, build date, and full source SHA'
 }
 $tag = "nightly-$dateSuffix"
-$repository = 'neura-neura/VRCS'
+$repository = 'neura-neura/YueyueTranslator'
 if ($env:GITHUB_REPOSITORY) { $repository = $env:GITHUB_REPOSITORY }
 $metadataName = 'nightly.json'
 $artifactName = "YueyueTranslator-$Version-windows-x64.exe"

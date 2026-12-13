@@ -6,6 +6,6 @@
 
 首次运行可将 VRCS 设置和已有模型复制到独立的配置目录。
 
-[源码分支](https://github.com/neura-neura/VRCS/tree/personal/main) · [发布版本](https://github.com/neura-neura/VRCS/releases) · [English](README.md)
+[源码分支](https://github.com/neura-neura/YueyueTranslator/tree/main) · [发布版本](https://github.com/neura-neura/YueyueTranslator/releases) · [English](README.md)
 
 [Dreaminko/VRCS](https://github.com/Dreaminko/VRCS) · [AGPL-3.0](LICENSE)

@@ -240,7 +240,7 @@ export function LocalTranslationPanel({
                 event.preventDefault();
                 setActionMessage("");
                 void invoke("open_project_link", { target: license.url })
-                  .catch(() => setActionMessage(t("settings.about.openFailed")));
+                  .catch(() => setActionMessage(t("common.openBrowserFailed")));
               }}>{license.name}</a>
           </span>
         </label>}

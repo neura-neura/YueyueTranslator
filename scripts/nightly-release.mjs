@@ -113,13 +113,15 @@ async function requireAncestor(base, head, message) {
 async function checkHistory(sha) {
   await requireAncestor(sha, await refSha('heads/main'), `${sha} is outside current main history`);
   const stable = await api('releases/latest');
+  const stableTag = stable.tag_name;
   const asset = stable.assets.find(({ name }) => name === 'latest.json');
-  requireValue(asset, 'Latest stable release is missing latest.json');
-  const { version } = JSON.parse(await assetBytes(asset));
+  const manualVersion = /^yueyue-v(\d+\.\d+\.\d+)$/.exec(stableTag)?.[1];
+  requireValue(asset || manualVersion, 'Latest stable release is missing latest.json');
+  const version = asset ? JSON.parse(await assetBytes(asset)).version : manualVersion;
   const core = parseVersion(version, stablePattern);
-  requireValue(stable.tag_name === version, `Stable updater version ${version} differs from release tag ${stable.tag_name}`);
-  await requireAncestor(await refSha(`tags/${version}`), sha, `${sha} does not contain stable tag ${version}`);
-  return { core, stableTag: version };
+  requireValue((manualVersion ?? stableTag) === version, `Stable updater version ${version} differs from release tag ${stableTag}`);
+  await requireAncestor(await refSha(`tags/${stableTag}`), sha, `${sha} does not contain stable tag ${stableTag}`);
+  return { core, stableTag };
 }
 
 export function buildNightlyNotes({
@@ -128,12 +130,12 @@ export function buildNightlyNotes({
   sha,
   commits = [],
   baseRef,
-  repository = env.GITHUB_REPOSITORY || 'neura-neura/VRCS',
+  repository = env.GITHUB_REPOSITORY || 'neura-neura/YueyueTranslator',
 }) {
   const shortSha = typeof sha === 'string' && sha ? sha.slice(0, 7) : '';
   const heading = shortSha
-    ? `VRCS ${version} Nightly (${date}, \`${shortSha}\`)`
-    : `VRCS ${version} Nightly (${date})`;
+    ? `月月Translator ${version} Nightly (${date}, \`${shortSha}\`)`
+    : `月月Translator ${version} Nightly (${date})`;
   const compareUrl = baseRef && sha && baseRef !== sha
     ? `https://github.com/${repository}/compare/${baseRef}...${sha}`
     : undefined;

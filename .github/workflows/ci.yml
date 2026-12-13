@@ -15,7 +15,7 @@ on:
   pull_request:
   push:
     branches:
-      - personal/main
+      - main
 concurrency:
   group: ci-${{ github.workflow }}-${{ inputs.target-sha || github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
@@ -139,7 +139,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: ci-windows-x64
-          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/personal/main' }}
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           workspaces: . -> .build
 
       - name: Test Rust check script
@@ -186,7 +186,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: ci-linux-${{ matrix.arch }}-cpu-vulkan-v3
-          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/personal/main' }}
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           workspaces: . -> .build
       - run: npm ci
       - run: npm run build:frontend

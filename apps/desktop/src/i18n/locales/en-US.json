@@ -86,6 +86,7 @@
       "page": "Page"
     },
     "common": {
+      "openBrowserFailed": "Could not open the browser. Try again later.",
       "autoSelect": "Auto select",
       "available": "Available",
       "checking": "Checking…",
@@ -1219,20 +1220,8 @@
       },
       "about": {
         "version": "Version {{version}}",
-        "contributors": "Contributors",
-        "thanks": "Thanks to everyone who contributes to VRCS.",
-        "failed": "Could not load contributors. Try again later.",
-        "rateLimited": "GitHub request limit reached. Try again later.",
-        "cached": "Showing the saved list.",
-        "empty": "No contributors to show yet.",
-        "community": "Project & community",
-        "openFailed": "Could not open the browser. Try again later.",
-        "links": {
-          "github": "GitHub",
-          "discord": "Discord",
-          "qq": "QQ Group",
-          "vrchat": "VRChat Group"
-        }
+        "description": "Live subtitles, translation, and a personal glossary. Maintained by neura.",
+        "credit": "Based on VRCS by Dreaminko and its contributors. Licensed under AGPL-3.0."
       },
       "vrOverlay": {
         "title": "VR Overlay",

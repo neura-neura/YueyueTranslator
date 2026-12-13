@@ -85,7 +85,7 @@ try {
         $nightly.source_sha -ne $sha -or
         $nightlyTargets.Count -ne 1 -or
         $nightlyTargets[0] -cne "windows-x86_64-standard" -or
-        $nightly.platforms.'windows-x86_64-standard'.url -ne "https://github.com/neura-neura/VRCS/releases/download/nightly-20261119/$nightlyName" -or
+        $nightly.platforms.'windows-x86_64-standard'.url -ne "https://github.com/neura-neura/YueyueTranslator/releases/download/nightly-20261119/$nightlyName" -or
         $nightly.platforms.'windows-x86_64-standard'.signature -cne "nightly sig") {
         throw "Nightly metadata did not match expected fields"
     }

@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Have an idea to make VRCS better? Please search [existing issues](https://github.com/Dreaminko/VRCS/issues) first to see if it has already been proposed.
+        Have an idea to make 月月Translator better? Please search [existing issues](https://github.com/neura-neura/YueyueTranslator/issues) first to see if it has already been proposed.
         欢迎提出功能建议！提交前请先搜索是否已有类似提案。
 
   - type: dropdown
