@@ -96,6 +96,7 @@ html:has(.compact-root) #root {
   border-bottom: 1px solid var(--border);
   user-select: none;
 }
+.compact-header:has(.compact-edge-button[aria-expanded="true"]) { z-index: 31; }
 .compact-status {
   display: flex;
   min-width: 0;

@@ -126,22 +126,28 @@ test("compact controls use themed tooltips instead of native titles", {
           }
         };
         checkAlignment();
-        compactRoot.style.width='320px';
-        compactRoot.style.height='106px';
+        compactRoot.style.setProperty('width','320px','important');
+        compactRoot.style.setProperty('height','106px','important');
+        const errorBanner=document.createElement('div');
+        errorBanner.className='compact-error-banner';
+        errorBanner.style.height='56px';
+        compactRoot.append(errorBanner);
         await i18next.changeLanguage('en-US');
         await wait(()=>edgeTrigger.getAttribute('aria-label')==='Subtitle edge');
         edgeTrigger.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
         const edgeMenu=()=>document.querySelector('.compact-edge-menu:not([inert])');
         await wait(edgeMenu);
         for(const animation of edgeMenu().getAnimations()) animation.finish();
+        const options=[...edgeMenu().querySelectorAll('[role=option]')];
+        const hitOption=(option)=>{
+          const rect=option.getBoundingClientRect();
+          return document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)?.closest('[role=option]')===option;
+        };
+        await wait(()=>compactRoot.getBoundingClientRect().width===320&&options.every(hitOption));
         const menuBounds=edgeMenu().getBoundingClientRect(), rootBounds=compactRoot.getBoundingClientRect();
         check(menuBounds.bottom<rootBounds.bottom&&menuBounds.right<rootBounds.right,'The menu fits at the minimum window dimensions and maximum scale');
-        const options=[...edgeMenu().querySelectorAll('[role=option]')];
         check(options.length===5&&edgeMenu().scrollHeight<=edgeMenu().clientHeight,'All five choices are visible at once');
         for(const option of options){
-          const rect=option.getBoundingClientRect();
-          const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
-          check(hit?.closest('[role=option]')===option,'Every option is unobstructed and clickable: '+JSON.stringify({ option:option.textContent,rect,hit:hit?.className,menuBounds,rootBounds }));
           const label=option.querySelector('.compact-edge-label');
           check(label.scrollWidth<=label.clientWidth&&label.clientHeight<=Math.ceil(parseFloat(getComputedStyle(label).lineHeight)),'Every style label fits on one line');
         }
@@ -151,6 +157,8 @@ test("compact controls use themed tooltips instead of native titles", {
         document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
         await wait(()=>!edgeMenu());
         check(document.activeElement===edgeTrigger,'Escape returns focus to the toolbar');
+        check(document.elementFromPoint(20,45)===errorBanner,'The warning can be reached again when the style menu closes');
+        errorBanner.remove();
         edgeTrigger.blur();
         compactRoot.style.removeProperty('width');
         compactRoot.style.removeProperty('height');
