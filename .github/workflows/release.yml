@@ -267,7 +267,7 @@ jobs:
           <details>
           <summary>Platform &amp; Installation Notes</summary>
 
-          Windows 10/11 x64 and Linux x86_64 (\`.deb\`, \`.rpm\`, and \`.AppImage\`) packages for VRCS.
+          Windows 10/11 x64 and Linux x86_64 (\`.deb\`, \`.rpm\`, and \`.AppImage\`) packages for 月月Translator.
 
           - \`YueyueTranslator-${GITHUB_REF_NAME}-windows-x64.exe\` supports cloud recognition and managed local Qwen ASR on CPU or Vulkan. A compatible GPU and graphics driver are required for Vulkan.
           - Local recognition models and the Qwen runtime are downloaded through recognition settings. Cloud recognition does not require the Qwen runtime.
@@ -288,9 +288,9 @@ jobs:
               echo "Refusing to modify already-published release $GITHUB_REF_NAME" >&2
               exit 1
             fi
-            gh release edit "$GITHUB_REF_NAME" --title "VRCS $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.txt"
+            gh release edit "$GITHUB_REF_NAME" --title "月月Translator $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.txt"
           else
-            gh release create "$GITHUB_REF_NAME" --draft --title "VRCS $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.txt"
+            gh release create "$GITHUB_REF_NAME" --draft --title "月月Translator $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.txt"
           fi
       - name: Prune obsolete assets on draft release
         run: |

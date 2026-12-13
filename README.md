@@ -6,13 +6,13 @@
 
 Live captions and translation for your microphone and desktop audio, with a floating subtitle window, screen OCR, a SteamVR overlay, and a personal glossary.
 
-**[Download 月月Translator 0.5.0 for Windows x64](https://github.com/neura-neura/YueyueTranslator/releases/download/yueyue-v0.5.0/YueyueTranslator-0.5.0-windows-x64.exe)** · [Release notes](https://github.com/neura-neura/YueyueTranslator/releases/tag/yueyue-v0.5.0)
+**[Download 月月Translator 0.5.0 for Windows x64](https://github.com/neura-neura/YueyueTranslator/releases/download/yueyue-v0.5.0/YueyueTranslator-0.5.0-windows-x64-main.exe)** · [Release notes](https://github.com/neura-neura/YueyueTranslator/releases/tag/yueyue-v0.5.0)
 
 🌙 [Floating subtitles](#floating-subtitles) · ✦ [My Glossary](#my-glossary) · 🎧 [Recognition and VR](#recognition-translation-and-vr) · [Migration](#settings-and-migration-from-vrcs)
 
 ## Install and start translating
 
-1. Download and run `YueyueTranslator-0.5.0-windows-x64.exe`. Close 月月Translator before installing over an earlier personal build.
+1. Download and run the Windows x64 installer. Close 月月Translator before installing over an earlier personal build.
 2. Choose your microphone or desktop audio in **Audio**. Configure speech recognition under **Recognition**, then choose your target languages under **Translation**.
 3. Start capture from **Live Subtitles**. Use **Subtitle mode** in the bottom dock for a floating window, or turn on the **VR Overlay** for captions in your headset.
 
@@ -24,6 +24,10 @@ The Windows installer is unsigned. This release installs manually from [GitHub R
 - Click the open padlock or press **Ctrl + Alt + L** to lock it. Mouse input passes through the overlay to the game or app underneath, and the overlay stays in place without taking focus. The speaker and captions remain visible while the toolbar, capture controls, VRChat message composer, and resize handle are hidden.
 - Press **Ctrl + Alt + L** again to restore the controls. Change the shortcut under **Settings → System → Subtitle window lock shortcut**.
 - Use **Aa** to enter a numeric font size. The **underlined A** previews **None**, **Outline**, **Depressed**, **Drop shadow**, and **Raised**. Your choice is saved. The toolbar also lets you adjust background opacity, use a transparent background, and toggle always-on-top.
+
+<p align="center">
+  <img src="branding/readme-moon-garland.webp" width="520" alt="">
+</p>
 
 | ✦ Subtitle styles | 🌙 Locked overlay |
 | :---: | :---: |
@@ -47,6 +51,13 @@ Open **My glossary** from the bottom dock to add terms manually, edit or delete 
 - **Long pauses.** For managed local Qwen ASR, enable **Keep Qwen ASR loaded** in **Recognition** to keep the model in memory during silence. With that option off, idle unloading frees memory and the existing capture session can resume when audio returns.
 - **Headset and screen features.** The VR overlay, screen OCR, VRChat audio, Chatbox, and OSC controls are available in the personal edition.
 - **Focused feature set.** This edition removes the Learning AI dictionary workflow, Anki, Visual Questions, MCP Server, External API, and VRCX integration from the user interface. The square moon logo and lavender accents are used across the light and dark themes and the VR overlay.
+
+<details>
+<summary>🌙 About 月月Translator</summary>
+
+![The About screen with the moon logo, version number, maintainer, and VRCS credit](docs/screenshots/about.png)
+
+</details>
 
 ## Settings and migration from VRCS
 
