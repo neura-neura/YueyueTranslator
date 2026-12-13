@@ -32,6 +32,7 @@ test("compact controls use themed tooltips instead of native titles", {
       import i18next from 'i18next';
       import {initReactI18next} from 'react-i18next';
       import locale from './src/i18n/locales/zh-CN.json';
+      import english from './src/i18n/locales/en-US.json';
       import {CompactView} from './src/shell/CompactView';
       import {COMPACT_LAYOUT,compactFontMetrics} from './src/shell/compact-layout';
       import {WindowChrome} from './src/shell/WindowChrome';
@@ -39,7 +40,7 @@ test("compact controls use themed tooltips instead of native titles", {
       import {applyInterfaceScale, INTERFACE_LAYOUT_CHANGE_EVENT} from './src/app/interface-scale';
       import './src/styles.css';
       import './src/styles/compact.css';
-      await i18next.use(initReactI18next).init({lng:'zh-CN',resources:{'zh-CN':{translation:locale.translation}}});
+      await i18next.use(initReactI18next).init({lng:'zh-CN',resources:{'zh-CN':locale,'en-US':english}});
       const preset=compactFontMetrics(19);
       const layoutVariables={...Object.fromEntries(Object.entries(COMPACT_LAYOUT).map(([name,value])=>[
         '--compact-'+name.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase()),value+'px'])),
@@ -60,7 +61,7 @@ test("compact controls use themed tooltips instead of native titles", {
           subtitles={[]} subtitleHistory={[]} selectionTarget={null} running={running} vrchatMuted={false}
           captureDisabled={false} onSelect={async()=>{}} onCapture={()=>updateRunning(value=>!value)} onRestore={()=>{}} onClose={()=>{}} onResize={()=>{}} />}
         </div><div hidden><WindowChrome /></div><ControlTooltip />
-        <div className="bottom-dock" hidden><button className="dock-button" data-tooltip="Existing dock hint">Dock</button></div></>;
+        <div className="bottom-dock" style={{display:'none'}}><button className="dock-button" data-tooltip="Existing dock hint">Dock</button></div></>;
       }
       createRoot(document.getElementById('root')).render(<Fixture />);
       const check=(condition,message)=>{if(!condition)throw new Error(message)};
@@ -76,7 +77,7 @@ test("compact controls use themed tooltips instead of native titles", {
         await tick();
         check(!document.querySelector('#root [title]'),'Compact and window controls must not expose native title tooltips');
         const controls=[...document.querySelectorAll('.compact-root [data-tooltip]')];
-        check(controls.length===10,'All compact controls, status and resize grip have custom hints');
+        check(controls.length===11,'All compact controls, status and resize grip have custom hints');
         for(const element of controls){
           over(element);await tick();check(!tooltip(),'Pointer tooltips wait before showing');
           await wait(()=>tooltip()?.textContent===element.dataset.tooltip);bounds();
@@ -114,12 +115,52 @@ test("compact controls use themed tooltips instead of native titles", {
         await wait(()=>font.getAttribute('aria-label').includes('27 px'));
         fontInput.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
         await wait(()=>!document.querySelector('.compact-font-menu'));font.blur();
-        const edgeTrigger=document.querySelector('.compact-window-actions .dropdown-trigger');
+        const edgeTrigger=document.querySelector('.compact-edge-button');
+        const compactRoot=document.querySelector('.compact-root');
+        const titleButtons=[...document.querySelectorAll('.compact-window-actions button')];
+        const checkAlignment=()=>{
+          const edge=edgeTrigger.getBoundingClientRect();
+          for(const button of titleButtons.filter(button=>button.isConnected)){
+            const rect=button.getBoundingClientRect();
+            check(rect.top===edge.top&&rect.width===edge.width&&rect.height===edge.height,'All toolbar buttons share the same geometry');
+          }
+        };
+        checkAlignment();
+        compactRoot.style.width='320px';
+        compactRoot.style.height='106px';
+        await i18next.changeLanguage('en-US');
+        await wait(()=>edgeTrigger.getAttribute('aria-label')==='Subtitle edge');
+        edgeTrigger.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
+        const edgeMenu=()=>document.querySelector('.compact-edge-menu:not([inert])');
+        await wait(edgeMenu);
+        for(const animation of edgeMenu().getAnimations()) animation.finish();
+        const menuBounds=edgeMenu().getBoundingClientRect(), rootBounds=compactRoot.getBoundingClientRect();
+        check(menuBounds.bottom<rootBounds.bottom&&menuBounds.right<rootBounds.right,'The menu fits at the minimum window dimensions and maximum scale');
+        const options=[...edgeMenu().querySelectorAll('[role=option]')];
+        check(options.length===5&&edgeMenu().scrollHeight<=edgeMenu().clientHeight,'All five choices are visible at once');
+        for(const option of options){
+          const rect=option.getBoundingClientRect();
+          const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+          check(hit?.closest('[role=option]')===option,'Every option is unobstructed and clickable: '+JSON.stringify({ option:option.textContent,rect,hit:hit?.className,menuBounds,rootBounds }));
+          const label=option.querySelector('.compact-edge-label');
+          check(label.scrollWidth<=label.clientWidth&&label.clientHeight<=Math.ceil(parseFloat(getComputedStyle(label).lineHeight)),'Every style label fits on one line');
+        }
+        check(document.activeElement.getAttribute('aria-selected')==='true','Opening from the keyboard focuses the selected style');
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));
+        check(document.activeElement===options.at(-1),'End moves focus to the last style');
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+        await wait(()=>!edgeMenu());
+        check(document.activeElement===edgeTrigger,'Escape returns focus to the toolbar');
+        edgeTrigger.blur();
+        compactRoot.style.removeProperty('width');
+        compactRoot.style.removeProperty('height');
+        await i18next.changeLanguage('zh-CN');
         const edgeStyles={};
         for (const value of ['none','depressed','dropShadow','raised','outline']) {
           edgeTrigger.click();
           const optionLabel=locale.translation.window.subtitleTextEdge[value];
-          const selectedOption=()=>[...document.querySelectorAll('[role=option]')].find(option=>option.textContent.trim()===optionLabel);
+          const selectedOption=()=>[...edgeMenu()?.querySelectorAll('[role=option]')??[]]
+            .find(option=>option.querySelector('.compact-edge-label').textContent===optionLabel);
           await wait(()=>selectedOption());
           selectedOption().click();
           await wait(()=>document.querySelector('.compact-shell')?.dataset.textEdge===value);
@@ -144,6 +185,11 @@ test("compact controls use themed tooltips instead of native titles", {
         leave(capture);await wait(()=>!tooltip());
         document.documentElement.dataset.theme='dark';setTransparent(true);
         await wait(()=>!document.querySelector('.compact-opacity-control'));
+        const transparentEdge=document.querySelector('.compact-edge-button');
+        const transparentNeighbor=document.querySelector('.compact-close-button');
+        check(getComputedStyle(transparentEdge).backgroundColor==='rgba(0, 0, 0, 0)','Edge trigger is transparent at rest');
+        check(getComputedStyle(transparentEdge).backgroundColor===getComputedStyle(transparentNeighbor).backgroundColor,'Transparent mode shares the nearby tool styles');
+        check(getComputedStyle(transparentEdge.querySelector('.compact-icon-outline')).display==='block','The edge icon gets the transparent-mode outline');
         for(const scale of [75,150]){
           await applyInterfaceScale(scale);
           const close=document.querySelector('.compact-close-button');

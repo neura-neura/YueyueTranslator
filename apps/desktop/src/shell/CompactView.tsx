@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
-import { Baseline, LockOpen, Maximize2, MessageSquare, Mic, Pin, PinOff, Radar, ScrollText, Square, Users, X } from "lucide-react";
+import { LockOpen, Maximize2, MessageSquare, Mic, Pin, PinOff, Radar, ScrollText, Square, Users, X } from "lucide-react";
 
 import type { LookupOrigin, SelectionTarget } from "../app/app-types";
 import type { LiveTranscription } from "../capture/types";
@@ -11,14 +11,14 @@ import { useSpeakerIdentity } from "../subtitles/speaker-state";
 import { livePartialVisible, subtitleVisible } from "../subtitles/player-history";
 import { MessageSourceIcon } from "../subtitles/components/MessageSourceIcon";
 import { selectPlayerHistory, selectPlayerPreviews } from "./player-previews";
-import { COMPACT_TEXT_EDGES, COMPACT_WINDOW_SIZE, compactLivePreview, type CompactDisplayMode, type CompactTextEdge } from "./compact-mode";
+import { COMPACT_WINDOW_SIZE, compactLivePreview, type CompactDisplayMode, type CompactTextEdge } from "./compact-mode";
 import { useBatchedPreview } from "../shared/hooks/streaming-preview";
 import { useDropdownMenuMotion } from "../shared/hooks/use-dropdown-menu-motion";
 import { COMPACT_FONT_SIZE, playerCaptionMinimumHeight, type CompactTextBudget } from "./compact-layout";
 import { useCompactLayout, type CompactGroup } from "./useCompactLayout";
 import { CompactBackgroundControls, CompactWindowIcon } from "./CompactBackgroundControls";
 
-import { DropdownField } from "../shared/ui/DropdownField";
+import { CompactTextEdgeMenu } from "./CompactTextEdgeMenu";
 
 const EMPTY_PREVIEWS: LiveTranscription[] = [];
 const EMPTY_FILTER: readonly string[] = [];
@@ -212,9 +212,7 @@ export function CompactView({ transparentBackground, onToggleBackground, backgro
             </button>
           )}
           <CompactFontMenu value={fontSize} onChange={onFontSizeChange} disabled={locked} />
-          {onTextEdgeChange && <DropdownField label={t("window.subtitleTextEdge.title")} icon={<Baseline size={15} />} iconOnly compact floating value={textEdge}
-            options={COMPACT_TEXT_EDGES.map((value) => ({ value, label: t(`window.subtitleTextEdge.${value}`) }))}
-            onChange={(value) => onTextEdgeChange(value as CompactTextEdge)} />}
+          {onTextEdgeChange && <CompactTextEdgeMenu value={textEdge} onChange={onTextEdgeChange} />}
           <CompactBackgroundControls transparentBackground={transparentBackground} onToggleBackground={onToggleBackground}
             opacity={backgroundOpacity} onOpacityChange={onBackgroundOpacityChange} />
           {onToggleAlwaysOnTop && (
