@@ -28,6 +28,7 @@ test("compact controls use themed tooltips instead of native titles", {
   const bundle = await build({
     stdin: { resolveDir: join(testDirectory, ".."), loader: "tsx", contents: `
       import React, {useState} from 'react';
+      import {flushSync} from 'react-dom';
       import {createRoot} from 'react-dom/client';
       import i18next from 'i18next';
       import {initReactI18next} from 'react-i18next';
@@ -46,13 +47,16 @@ test("compact controls use themed tooltips instead of native titles", {
         '--compact-'+name.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase()),value+'px'])),
         '--compact-original-size':preset.original+'px','--compact-original-line':preset.originalLine+'px',
         '--compact-translation-size':preset.translation+'px','--compact-translation-line':preset.translationLine+'px'};
-      let setTransparent, setRunning, setMounted, setPerPlayer, setAlwaysOnTopDisabled, setLocked;
+      let setTransparent, setRunning, setMounted, setPerPlayer, setAlwaysOnTopDisabled, setLocked, setShortWindow;
       function Fixture(){
         const [transparent,updateTransparent]=useState(false), [running,updateRunning]=useState(false), [mounted,updateMounted]=useState(true), [perPlayer,updatePerPlayer]=useState(false), [displayMode,setDisplayMode]=useState('fixed'), [alwaysOnTop,setAlwaysOnTop]=useState(true), [alwaysOnTopDisabled,updateAlwaysOnTopDisabled]=useState(false);
         const [fontSize,setFontSize]=useState(19), [locked,updateLocked]=useState(false), [edge,setEdge]=useState('outline');
+        const [shortWindow,updateShortWindow]=useState(false);
         setTransparent=updateTransparent;setRunning=updateRunning;setMounted=updateMounted;setPerPlayer=updatePerPlayer;setAlwaysOnTopDisabled=updateAlwaysOnTopDisabled;
         setLocked=updateLocked;
-        return <><div className={'compact-root'+(transparent?' compact-root-transparent':'')} style={layoutVariables}>
+        setShortWindow=updateShortWindow;
+        return <><div className={'compact-root'+(transparent?' compact-root-transparent':'')}
+          style={shortWindow?{...layoutVariables,width:320,height:106}:layoutVariables}>
         {mounted && <CompactView transparentBackground={transparent} onToggleBackground={()=>updateTransparent(value=>!value)} backgroundOpacity={75}
           onBackgroundOpacityChange={()=>{}} fontSize={fontSize} onFontSizeChange={setFontSize}
           locked={locked} lockShortcut="Ctrl+Alt+L" onLock={()=>updateLocked(true)} textEdge={edge} onTextEdgeChange={setEdge}
@@ -60,12 +64,13 @@ test("compact controls use themed tooltips instead of native titles", {
           playerLimit={perPlayer?4:undefined} displayMode={perPlayer?displayMode:undefined} onToggleDisplayMode={perPlayer?()=>setDisplayMode(mode=>mode==='fixed'?'scroll':'fixed'):undefined}
           subtitles={[]} subtitleHistory={[]} selectionTarget={null} running={running} vrchatMuted={false}
           captureDisabled={false} onSelect={async()=>{}} onCapture={()=>updateRunning(value=>!value)} onRestore={()=>{}} onClose={()=>{}} onResize={()=>{}} />}
+        {shortWindow&&<div className="compact-error-banner" style={{height:56}} />}
         </div><div hidden><WindowChrome /></div><ControlTooltip />
         <div className="bottom-dock" style={{display:'none'}}><button className="dock-button" data-tooltip="Existing dock hint">Dock</button></div></>;
       }
       createRoot(document.getElementById('root')).render(<Fixture />);
       const check=(condition,message)=>{if(!condition)throw new Error(message)};
-      const wait=async predicate=>{for(let i=0;i<100;i++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,20))}throw new Error('Timed out')};
+      const wait=async predicate=>{for(let i=0;i<100;i++){if(predicate())return;await new Promise(resolve=>setTimeout(resolve,20))}throw new Error('Timed out: '+predicate)};
       const tick=()=>new Promise(resolve=>setTimeout(resolve,30));
       const tooltip=()=>document.querySelector('.control-tooltip');
       const over=(element,pointerType='mouse')=>element.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType}));
@@ -126,15 +131,10 @@ test("compact controls use themed tooltips instead of native titles", {
           }
         };
         checkAlignment();
-        compactRoot.style.setProperty('width','320px','important');
-        compactRoot.style.setProperty('height','106px','important');
-        const errorBanner=document.createElement('div');
-        errorBanner.className='compact-error-banner';
-        errorBanner.style.height='56px';
-        compactRoot.append(errorBanner);
+        flushSync(()=>setShortWindow(true));
         await i18next.changeLanguage('en-US');
         await wait(()=>edgeTrigger.getAttribute('aria-label')==='Subtitle edge');
-        edgeTrigger.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
+        flushSync(()=>edgeTrigger.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true})));
         const edgeMenu=()=>document.querySelector('.compact-edge-menu:not([inert])');
         await wait(edgeMenu);
         for(const animation of edgeMenu().getAnimations()) animation.finish();
@@ -157,11 +157,9 @@ test("compact controls use themed tooltips instead of native titles", {
         document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
         await wait(()=>!edgeMenu());
         check(document.activeElement===edgeTrigger,'Escape returns focus to the toolbar');
-        check(document.elementFromPoint(20,45)===errorBanner,'The warning can be reached again when the style menu closes');
-        errorBanner.remove();
+        check(document.elementFromPoint(20,45)?.classList.contains('compact-error-banner'),'The warning can be reached again when the style menu closes');
         edgeTrigger.blur();
-        compactRoot.style.removeProperty('width');
-        compactRoot.style.removeProperty('height');
+        flushSync(()=>setShortWindow(false));
         await i18next.changeLanguage('zh-CN');
         const edgeStyles={};
         for (const value of ['none','depressed','dropShadow','raised','outline']) {
