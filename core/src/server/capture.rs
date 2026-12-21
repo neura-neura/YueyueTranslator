@@ -66,6 +66,8 @@ impl CaptureReloadPlan {
         let sample_rate_changed = current.audio.sample_rate != candidate.audio.sample_rate;
         Self {
             speaker: shared
+                || current.asr.for_source("speaker").backend
+                    != candidate.asr.for_source("speaker").backend
                 || live_mode_changed
                 || current.asr.speaker_languages != candidate.asr.speaker_languages
                 || (live
@@ -77,6 +79,8 @@ impl CaptureReloadPlan {
                         || candidate_output.mode == "vrchat_players"))
                 || current_output != candidate_output,
             microphone: shared
+                || current.asr.for_source("microphone").backend
+                    != candidate.asr.for_source("microphone").backend
                 || live_mode_changed
                 || current.asr.microphone_languages != candidate.asr.microphone_languages
                 || (live
@@ -334,6 +338,17 @@ pub(crate) async fn validate_capture_config(
             })?;
         }
     }
+    let needs_default_backend = [
+        ("speaker", config.audio.output.mode != "disabled"),
+        ("microphone", config.audio.microphone.mode != "disabled"),
+    ]
+    .into_iter()
+    .any(|(source, enabled)| {
+        enabled && config.asr.for_source(source).backend != crate::config::PARAKEET_BACKEND
+    });
+    if !needs_default_backend {
+        return Ok(());
+    }
     if config.asr.backend == QWEN_MANAGED_BACKEND {
         let manager = Arc::clone(&state.capture.model_manager);
         let package = config.asr.managed_qwen.package_id.clone();
@@ -438,6 +453,15 @@ fn effective_asr_config(config: &AppConfig, source: &str) -> AsrConfig {
         asr.live_translation_target = targets.first().map(|target| target.target_language.clone());
     }
     asr
+}
+
+fn uses_qwen(config: &AppConfig, source: &str) -> bool {
+    let enabled = if source == "microphone" {
+        config.audio.microphone.mode != "disabled"
+    } else {
+        config.audio.output.mode != "disabled"
+    };
+    enabled && config.asr.for_source(source).backend == QWEN_MANAGED_BACKEND
 }
 
 fn pipeline_dependencies(state: &CaptureContext) -> PipelineDependencies {
@@ -624,11 +648,10 @@ async fn start_planned_pipelines(
         state.capture.speaker_pipeline.lock().await.stop().await;
         plan.speaker = true;
     }
-    let preparation_error = if config.asr.backend == QWEN_MANAGED_BACKEND
-        && ((plan.speaker
-            && config.audio.output.mode != "disabled"
-            && config.audio.output.mode != "vrchat_players")
-            || (plan.microphone && config.audio.microphone.mode != "disabled"))
+    let preparation_error = if (plan.speaker
+        && uses_qwen(config, "speaker")
+        && config.audio.output.mode != "vrchat_players")
+        || (plan.microphone && uses_qwen(config, "microphone"))
     {
         crate::asr::prepare_managed_qwen(
             &config.asr,
@@ -652,7 +675,7 @@ async fn start_planned_pipelines(
         async {
             if plan.speaker {
                 if preparation_error.is_some()
-                    && config.audio.output.mode != "disabled"
+                    && uses_qwen(config, "speaker")
                     && config.audio.output.mode != "vrchat_players"
                 {
                     return Err(preparation_failure());
@@ -667,7 +690,7 @@ async fn start_planned_pipelines(
         },
         async {
             if plan.microphone {
-                if preparation_error.is_some() && config.audio.microphone.mode != "disabled" {
+                if preparation_error.is_some() && uses_qwen(config, "microphone") {
                     return Err(preparation_failure());
                 }
                 start_microphone_pipeline(state, config).await

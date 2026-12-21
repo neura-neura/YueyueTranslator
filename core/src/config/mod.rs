@@ -42,8 +42,8 @@ pub use model_assignment::ModelBinding;
 pub use model_assignment::{LearningAiConfig, ModelDefaultsConfig, ModelSelection};
 pub use profile::{ApiAuthMode, ApiProfile, DEFAULT_PROFILE_TIMEOUT_MS, HttpHeaderConfig};
 pub use recognition::{
-    AsrConfig, ManagedQwenConfig, QWEN_MANAGED_BACKEND, RecognitionServiceSettings,
-    default_service_settings,
+    AsrConfig, ManagedQwenConfig, PARAKEET_BACKEND, QWEN_MANAGED_BACKEND,
+    RecognitionServiceSettings, default_service_settings,
 };
 pub use runtime::{
     ExternalApiConfig, LocalInferenceConfig, McpConfig, McpPermissionsConfig, ModelDownloadSource,

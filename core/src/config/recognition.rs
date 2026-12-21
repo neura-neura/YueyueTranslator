@@ -12,11 +12,16 @@ use crate::providers::{
 use super::ApiProfile;
 
 pub const QWEN_MANAGED_BACKEND: &str = "qwen_local_managed";
+pub const PARAKEET_BACKEND: &str = "hex_parakeet";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AsrConfig {
     #[serde(default = "default_asr_backend")]
     pub backend: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub microphone_parakeet: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub speaker_parakeet: bool,
     #[serde(default)]
     pub speaker_languages: Vec<String>,
     #[serde(default)]
@@ -101,6 +106,18 @@ impl AsrConfig {
     pub fn for_source(&self, source: &str) -> Self {
         let mut scoped = self.clone();
         scoped.preferred_languages = self.languages_for_source(source).to_vec();
+        let use_parakeet = match source {
+            "microphone" => self.microphone_parakeet,
+            "speaker" => self.speaker_parakeet,
+            _ => false,
+        };
+        if use_parakeet
+            && !crate::providers::is_live_translation(&self.backend)
+            && cfg!(all(windows, target_arch = "x86_64"))
+        {
+            scoped.backend = PARAKEET_BACKEND.into();
+            scoped.preferred_languages = vec!["en".into()];
+        }
         scoped
     }
 
@@ -240,6 +257,8 @@ impl Default for AsrConfig {
     fn default() -> Self {
         Self {
             backend: default_asr_backend(),
+            microphone_parakeet: false,
+            speaker_parakeet: false,
             speaker_languages: Vec::new(),
             microphone_languages: Vec::new(),
             managed_qwen: ManagedQwenConfig::default(),

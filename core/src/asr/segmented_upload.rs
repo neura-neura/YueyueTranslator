@@ -55,6 +55,7 @@ enum UploadTarget {
         connection: QwenConnection,
         runtime: Arc<QwenRuntime>,
     },
+    Hex(Arc<super::hex::Hex>),
 }
 
 pub struct SegmentedUploadSession {
@@ -139,20 +140,26 @@ impl SegmentedUploadSession {
         runtime: Arc<QwenRuntime>,
         language: String,
     ) -> Self {
+        Self::spawn_local(
+            UploadTarget::ManagedQwen {
+                connection,
+                runtime,
+            },
+            language,
+        )
+    }
+
+    pub(crate) fn spawn_hex(hex: Arc<super::hex::Hex>) -> Self {
+        Self::spawn_local(UploadTarget::Hex(hex), "en".into())
+    }
+
+    fn spawn_local(target: UploadTarget, language: String) -> Self {
         let (jobs_tx, jobs_rx) = mpsc::channel(UPLOAD_QUEUE_CAPACITY);
         let (events_tx, events_rx) = mpsc::channel(EVENT_QUEUE_CAPACITY);
         let priority = crate::work_priority::Context::current();
         let task = tokio::spawn(async move {
             priority
-                .scope(run_worker(
-                    UploadTarget::ManagedQwen {
-                        connection,
-                        runtime,
-                    },
-                    language,
-                    jobs_rx,
-                    events_tx,
-                ))
+                .scope(run_worker(target, language, jobs_rx, events_tx))
                 .await
         });
         Self {
@@ -266,11 +273,12 @@ async fn run_worker(
         UploadTarget::Profile { profile, .. } => {
             Some(openai_audio_transcriptions::http_client(profile))
         }
-        UploadTarget::ManagedQwen { .. } => None,
+        UploadTarget::ManagedQwen { .. } | UploadTarget::Hex(_) => None,
     };
     while let Some(job) = jobs.recv().await {
         let mut echo_guard = None;
         let result = match &mut target {
+            UploadTarget::Hex(hex) => hex.transcribe(&job.samples).await,
             UploadTarget::Profile {
                 profile,
                 api_key,

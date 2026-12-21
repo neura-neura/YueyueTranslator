@@ -1,8 +1,12 @@
 import { AudioLines, HardDrive, Languages } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
   MANAGED_QWEN_RECOGNITION_SOURCE,
+  PARAKEET_ENGLISH_LABEL,
+  recognitionEngineLabel,
+  usesParakeet,
   currentRecognitionProfile,
   currentRecognitionService,
   liveTranslationServiceName,
@@ -16,12 +20,14 @@ import type {
 import type { Settings } from "../types";
 import { CloudProviderSettings } from "../recognition/CloudProviderSettings";
 import { ManagedQwenSettings } from "../recognition/ManagedQwenSettings";
-import { RecognitionLanguagesGroup } from "../recognition/RecognitionLanguageSelect";
+import { RecognitionLanguageSelect, RecognitionLanguagesGroup } from "../recognition/RecognitionLanguageSelect";
 import { VadSettings } from "../recognition/VadSettings";
 import { recognitionSourceValue } from "../settings-derived";
 import type { RecognitionActions, RecognitionModels } from "../settings-types";
 import { Select } from "../SettingsControls";
 import { CapabilityNotice, usePlatformCapabilities } from "../../core-client/capabilities";
+import { request } from "../../core-client/transport";
+import { InlineAlert } from "../../shared/ui/InlineAlert";
 
 const KNOWN_RUNTIME_STATUSES = new Set(["not_loaded", "loading", "ready", "error", "unknown"]);
 
@@ -43,7 +49,25 @@ export function RecognitionSettingsSection({
   onManageLocalModels?: () => void;
 }) {
   const { t } = useTranslation();
-  const { core } = usePlatformCapabilities();
+  const { core, desktop } = usePlatformCapabilities();
+  const [preparing, setPreparing] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const selectParakeet = async (source: "microphone_parakeet" | "speaker_parakeet", enabled: boolean) => {
+    setFailed(false);
+    if (!enabled) {
+      actions.updateAsr(source, false);
+      return;
+    }
+    setPreparing(true);
+    try {
+      await request("/api/local-models/parakeet/prepare", { method: "POST", timeoutMs: 1_850_000 });
+      actions.updateAsr(source, true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPreparing(false);
+    }
+  };
   const usesManagedQwen = draft.asr.backend === "qwen_local_managed";
   const localizedModelStatus = KNOWN_RUNTIME_STATUSES.has(modelStatus)
     ? t(`settings.recognition.runtimeStatus.${modelStatus}`)
@@ -79,6 +103,10 @@ export function RecognitionSettingsSection({
     : (service ? (draft.asr.service_settings[service.id]?.model ?? service.models[0] ?? "") : "");
   const supportedLanguages = usesManagedQwen ? undefined : service?.recognition_languages;
 
+  const canChooseParakeet = !liveTranslationServiceName(draft.asr.backend)
+    && desktop?.os === "windows" && desktop.arch === "x86_64";
+  const defaultModel = recognitionEngineLabel(draft.asr, apiProfiles, providerDefinitions);
+
   return (
     <div className="settings-section settings-section-active recognition-section" id="settings-panel-recognition" role="tabpanel" aria-labelledby="settings-tab-recognition">
       <div className="section-heading">
@@ -89,15 +117,48 @@ export function RecognitionSettingsSection({
         </button>}
       </div>
       {usesManagedQwen && <CapabilityNotice capability={core?.inference.qwen_cpu} />}
+      {canChooseParakeet && (
+        <section className="system-settings-group recognition-source-models" aria-label={t("settings.recognition.sourceModels")}>
+          <div className="section-heading"><div><AudioLines size={16} /><h3>{t("settings.recognition.sourceModels")}</h3></div></div>
+          <p className="field-description">{t("settings.recognition.sourceModelsHelp")}</p>
+          <div className="recognition-source-model-grid">
+            {(["microphone", "speaker"] as const).map((source) => {
+              const field = `${source}_parakeet` as const;
+              const parakeet = usesParakeet(draft.asr, source, canChooseParakeet);
+              const microphone = source === "microphone";
+              return <div className="recognition-source-model-card" key={source}>
+                <Select label={t(microphone ? "settings.recognition.myVoiceModel" : "settings.recognition.otherVoiceModel")}
+                  helper={t(microphone ? "settings.recognition.myVoiceHelp" : "settings.recognition.otherVoiceHelp")}
+                  value={parakeet ? "parakeet" : "default"} disabled={preparing}
+                  options={[
+                    { value: "default", label: t("settings.recognition.followRecognitionModel", { model: defaultModel }) },
+                    { value: "parakeet", label: PARAKEET_ENGLISH_LABEL, description: t("settings.recognition.parakeetEnglishOnly") },
+                  ]}
+                  onChange={(value) => { void selectParakeet(field, value === "parakeet"); }} />
+                {parakeet ? <small>{t("settings.recognition.parakeetEnglishOnly")}</small> : (
+                  <RecognitionLanguageSelect
+                    label={t("settings.recognition.recognitionLanguage")}
+                    value={microphone ? draft.asr.microphone_languages : draft.asr.speaker_languages}
+                    mode={languageMode} model={languageModel} supportedLanguages={supportedLanguages}
+                    disabled={usesManagedQwen && !core?.inference.qwen_cpu.supported}
+                    onChange={(value) => actions.updateAsr(microphone ? "microphone_languages" : "speaker_languages", value)} />
+                )}
+              </div>;
+            })}
+          </div>
+          {preparing && <InlineAlert tone="info">{t("settings.recognition.parakeetPreparing")}</InlineAlert>}
+          {failed && <InlineAlert>{t("settings.recognition.parakeetSetupFailed")}</InlineAlert>}
+        </section>
+      )}
       <div className="recognition-config">
         <div className="recognition-config-row recognition-source-row">
           <div className="recognition-config-title">
             <Languages size={17} />
-            <span><strong>{t("settings.recognition.source")}</strong></span>
+            <span><strong>{t("settings.recognition.defaultRecognitionSource")}</strong></span>
           </div>
           <div className="recognition-config-fields">
             <Select
-              label={t("settings.recognition.source")}
+              label={t("settings.recognition.defaultRecognitionSource")}
               hideLabel
               value={recognitionSource}
               options={sourceOptions}
@@ -124,7 +185,7 @@ export function RecognitionSettingsSection({
           disabled={!core?.inference.qwen_cpu.supported}
           onUpdateQwen={actions.updateManagedQwen}
         />}
-        <div className="recognition-config-row">
+        {!canChooseParakeet && <div className="recognition-config-row">
           <div className="recognition-config-title">
             <Languages size={17} />
             <span><strong>{t("settings.recognition.recognitionLanguage")}</strong></span>
@@ -141,7 +202,7 @@ export function RecognitionSettingsSection({
               onChangeMicrophone={(value) => actions.updateAsr("microphone_languages", value)}
             />
           </div>
-        </div>
+        </div>}
         <VadSettings vad={draft.vad} backend={draft.asr.backend} service={service} disabled={false} onUpdate={actions.updateVad} />
       </div>
     </div>

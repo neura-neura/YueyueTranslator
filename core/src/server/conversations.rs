@@ -85,6 +85,12 @@ pub(super) async fn create(
 pub(crate) async fn archive_active_conversation(
     state: ServiceContext,
 ) -> crate::error::AppResult<crate::db::conversations::ConversationCatalog> {
+    if state.config.personal_translator {
+        return state
+            .content
+            .db_read_call(|db| db.conversation_catalog())
+            .await;
+    }
     let auto_generate = {
         let config = state.config.config.read().expect("config lock");
         config.conversation_titles.auto_generate

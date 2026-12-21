@@ -22,6 +22,7 @@ export function ConversationSearchResults({
   onLoadMore,
   onSelect,
   onSelectConversation,
+  showConversationTitles = true,
 }: {
   query: string;
   items: SubtitleSearchHit[];
@@ -34,6 +35,7 @@ export function ConversationSearchResults({
   onLoadMore: () => Promise<void>;
   onSelect: (conversationId: string, subtitleId: number) => void;
   onSelectConversation: (conversationId: string) => void;
+  showConversationTitles?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en-US";
@@ -78,7 +80,7 @@ export function ConversationSearchResults({
               }}
             >
               <span className="conversation-search-result-meta">
-                <strong>{conversation?.title ?? t("conversations.untitled")}</strong>
+                {showConversationTitles && <strong>{conversation?.title ?? t("conversations.untitled")}</strong>}
                 <time>{timestamp(hit.subtitle.created_at, locale, timeFormatPreference)}</time>
               </span>
               <span

@@ -133,6 +133,8 @@ export interface VisionSettings {
 
 export interface TranslationSettings {
   model_selection?: ModelSelection;
+  microphone_model?: ModelSelection | null;
+  speaker_model?: ModelSelection | null;
   mode: "disabled" | "manual" | "automatic";
   speaker_targets: TranslationTargetSettings[];
   microphone_targets: TranslationTargetSettings[];

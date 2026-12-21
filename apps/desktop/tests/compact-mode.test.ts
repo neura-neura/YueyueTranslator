@@ -23,6 +23,29 @@ import {
   writeCompactDisplayMode,
 } from "../src/shell/compact-mode.ts";
 import type { Subtitle } from "../src/subtitles/types.ts";
+import {
+  DEFAULT_COMPACT_RESTORE_PREFERENCES,
+  DEFAULT_COMPACT_WINDOW_STATE,
+  normalizeCompactRestorePreferences,
+  normalizeCompactWindowState,
+} from "../src/shell/compact-window-preferences.ts";
+
+test("compact restore defaults tolerate old and incomplete preferences", () => {
+  assert.deepEqual(normalizeCompactRestorePreferences(null), DEFAULT_COMPACT_RESTORE_PREFERENCES);
+  assert.deepEqual(normalizeCompactRestorePreferences({ rememberSize: false, lockOnEntry: "true" }), {
+    ...DEFAULT_COMPACT_RESTORE_PREFERENCES, rememberSize: false,
+  });
+  assert.deepEqual(normalizeCompactWindowState(null), DEFAULT_COMPACT_WINDOW_STATE);
+  assert.deepEqual(normalizeCompactWindowState({
+    position: { x: -1400, y: 60 },
+    size: { width: 300, height: 900 },
+    background: { transparent: true, opacity: 120 },
+  }), {
+    position: { x: -1400, y: 60 },
+    size: { width: COMPACT_WINDOW_MIN_WIDTH, height: COMPACT_WINDOW_MAX_HEIGHT },
+    background: { transparent: true, opacity: 100 },
+  });
+});
 
 test("compact position retains negative monitor coordinates and fits within the work area", () => {
   const area = { position: { x: -1920, y: 0 }, size: { width: 1920, height: 1040 } };

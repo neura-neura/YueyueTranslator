@@ -41,6 +41,10 @@ for (const width of [1100, 380]) {
             enabled_capabilities: ['text_generation'], credential: { configured: true },
             capabilities: { supports_model_listing: true, supports_text_generation: true, supported_languages: [] } },
         ];
+        profiles.push({ id: 'ollama', name: 'Ollama (local)', provider: 'ollama', provider_display_name: 'Ollama',
+          base_url: 'http://127.0.0.1:11434/v1', enabled_capabilities: ['text_translation'],
+          credential: { configured: true }, capabilities: { supports_model_listing: true, supports_text_generation: true, supported_languages: [] } });
+        let ollamaModels = ['hy-mt2:1.8b', 'qwen3:4b'];
         const catalogResponse = { models: ['translation-one', 'text-one', 'text-two', 'image-one'], model_details: {
           'text-one': { input_modalities: ['text'], output_modalities: ['text'] },
           'text-two': { input_modalities: ['text'], output_modalities: ['text'] },
@@ -57,6 +61,11 @@ for (const width of [1100, 380]) {
         let releaseCatalog;
         let catalogRequestCount = 0;
         window.fetch = async (url) => {
+          if (String(url).endsWith('/api/local-models/llama')) return Response.json({ runtime: {}, models: [] });
+          if (String(url).includes('/api/local-models/ollama')) return Response.json({ catalogs: [{
+            profile: 'Ollama (local)', base_url: 'http://127.0.0.1:11434/v1', models: ollamaModels,
+          }] });
+          if (String(url).endsWith('/api/profile')) return Response.json({ profiles });
           catalogRequestCount++;
           if (holdCatalog) {
             catalogHeld = true;
@@ -115,10 +124,10 @@ for (const width of [1100, 380]) {
         };
         try {
           await wait(() => document.querySelectorAll('.model-default-card').length === 3);
-          const mainList = () => document.querySelector('.model-assignment-list').textContent;
+          const mainList = () => [...document.querySelectorAll('.model-assignment-list')].map((list) => list.textContent).join(' ');
           check(document.querySelectorAll('.model-assignment-item').length === 4
-            && !/visual questions|learning ai/i.test(mainList()),
-            'Only active translation and title tasks appear');
+            && !/visual questions|learning ai|conversation titles/i.test(mainList()),
+            'Only active translation and OCR tasks appear');
           check([...document.querySelectorAll('.model-default-card')].every(card =>
             !card.querySelector('.model-default-actions')), 'Default model cards apply changes without save buttons');
           const translationCard = () => document.querySelectorAll('.model-default-card')[1];
@@ -220,33 +229,25 @@ for (const width of [1100, 380]) {
           check(draft.asr === asr, 'Global speech recognition settings stay untouched');
           check(!mainList().includes('Japanese') && !mainList().includes('OCR translation targets'),
             'Target-language overrides stay collapsed in task dialogs');
-          document.querySelector('[aria-label="Edit · Subtitle translation"]').click();
-          await wait(() => document.querySelector('[role=dialog]'));
-          const translationDialog = document.querySelector('[role=dialog]');
-          check(!translationDialog.textContent.includes('Target-language models')
-            && !translationDialog.querySelector('.model-target-route, .model-selection-dialog-routes'),
-            'Subtitle translation only configures its shared task model');
-          document.documentElement.dataset.reducedMotion = 'false';
-          const sourceButtons = [...translationDialog.querySelectorAll('.model-source-toggle button')];
-          sourceButtons.find(button => button.textContent === 'Independent selection').click();
-          await wait(() => translationDialog.querySelector('.model-binding-editor .translation-backend-toggle'));
-          const independentEditor = translationDialog.querySelector('.model-binding-editor');
-          check(independentEditor.getAnimations().length > 0,
-            'Switching to an independent model reveals its editor with motion');
-          const backendField = [...translationDialog.querySelectorAll('.model-binding-editor > .field')]
-            .find(field => field.querySelector(':scope > span')?.textContent === 'Translation backend');
-          const backendLabelRect = backendField.querySelector(':scope > span').getBoundingClientRect();
-          const backendToggleRect = backendField.querySelector('.translation-backend-toggle').getBoundingClientRect();
-          check(backendToggleRect.left > backendLabelRect.right
-            && Math.abs((backendLabelRect.top + backendLabelRect.height / 2)
-              - (backendToggleRect.top + backendToggleRect.height / 2)) < 2,
-            'Independent translation backend selector stays beside its label');
-          sourceButtons.find(button => button.textContent === 'Follow default').click();
-          await wait(() => translationDialog.querySelector('.model-selection-inherited-card'));
-          check(translationDialog.querySelector('.model-selection-inherited-card').getAnimations().length > 0,
-            'Switching back to the default model reveals the inherited model with motion');
-          document.querySelector('[role=dialog] .api-profile-dialog-close').click();
-          await wait(() => !document.querySelector('[role=dialog]'));
+          const sourceRows = [...document.querySelectorAll('.source-translation-selector')];
+          check(sourceRows.length === 2 && sourceRows.every(row => !row.querySelector('.model-selection-change')), 'Both subtitle model selectors are directly editable');
+          const chooseModel = async (row, label) => {
+            row.querySelector('.dropdown-trigger').click();
+            await wait(() => [...document.querySelectorAll('[role=option]')].some(option => option.textContent.includes(label)));
+            [...document.querySelectorAll('[role=option]')].find(option => option.textContent.includes(label)).click();
+            await settle();
+          };
+          await chooseModel(sourceRows[0], 'hy-mt2:1.8b');
+          check(draft.translation.microphone_model.model === 'hy-mt2:1.8b' && !draft.translation.speaker_model, 'Choosing an Ollama model affects only the microphone');
+          await chooseModel(sourceRows[1], 'qwen3:4b');
+          check(draft.translation.speaker_model.model === 'qwen3:4b', 'Other voices have their own model');
+          await chooseModel(sourceRows[0], 'Follow default');
+          check(draft.translation.microphone_model === null && draft.translation.speaker_model.model === 'qwen3:4b', 'Returning to default preserves the other selection');
+          ollamaModels.push('gemma3:4b');
+          document.querySelector('.source-translation-group .section-heading button').click();
+          await wait(() => !document.querySelector('.source-translation-group .section-heading button').disabled);
+          await chooseModel(sourceRows[0], 'gemma3:4b');
+          check(draft.translation.microphone_model.model === 'gemma3:4b', 'Refresh detects new Ollama models');
           document.querySelector('[aria-label="Edit · OCR translation"]').click();
           await wait(() => document.querySelector('[role=dialog]'));
           const ocrDialog = document.querySelector('[role=dialog]');
@@ -256,29 +257,6 @@ for (const width of [1100, 380]) {
             'OCR translation only configures its shared task model');
           document.querySelector('[role=dialog] .api-profile-dialog-close').click();
           await wait(() => !document.querySelector('[role=dialog]'));
-          const editTitles = () => document.querySelector('[aria-label="Edit · Conversation titles"]');
-          editTitles().click(); await wait(() => document.querySelector('[role=dialog]'));
-          check(document.querySelector('[role=dialog] .model-selection-dialog-heading')?.textContent === 'Conversation titles', 'The model dialog renders a visible task heading');
-          const sourceRow = document.querySelector('[role=dialog] .model-selection-dialog-body > .model-source-row');
-          check(sourceRow?.querySelector('h3')?.textContent === 'Model source', 'The model source label renders as a heading');
-          const sourceToggle = sourceRow?.querySelector('[role=group][aria-label="Model source"]');
-          check(sourceToggle?.querySelectorAll('button').length === 2, 'Task model source uses a segmented control');
-          if (innerWidth > 500) {
-            check(sourceToggle.getBoundingClientRect().left > sourceRow.querySelector('h3').getBoundingClientRect().right,
-              'The model source selector sits to the right of its heading');
-          }
-          [...sourceToggle.querySelectorAll('button')].find(button => button.textContent === 'Independent selection').click();
-          await wait(() => document.querySelector('[role=dialog] input'));
-          await fill(document.querySelector('[role=dialog] input'), 'custom-titles');
-          document.querySelector('[role=dialog] .primary-button').click(); await settle();
-          check(draft.conversation_titles.model === 'custom-titles' && !draft.conversation_titles.use_default_model, 'Tasks can override the default in the shared dialog');
-          await fill(textInput(), 'text-one');
-          check(draft.conversation_titles.model === 'custom-titles', 'Later default changes preserve task overrides');
-          editTitles().click();
-          await wait(() => document.querySelector('[role=dialog] .model-source-toggle button'));
-          [...document.querySelectorAll('[role=dialog] .model-source-toggle button')].find(button => button.textContent === 'Follow default').click();
-          document.querySelector('[role=dialog] .primary-button').click();
-          await wait(() => draft.conversation_titles.use_default_model);
           const textProfileTrigger = () => document.querySelectorAll('.model-default-card .dropdown-trigger')[0];
           const selectTextProfile = async (name) => {
             textProfileTrigger().click();
@@ -302,7 +280,7 @@ for (const width of [1100, 380]) {
           check(draft.conversation_titles.profile_id === 'manual'
             && draft.conversation_titles.model === 'manual-model', 'Entering a manual model commits the pending default text profile');
           check(emptyTitleSaves === 0, 'Manual model entry never saves an empty model');
-          editTitles().dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+          document.querySelector('[aria-label="Edit · OCR translation"]').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
           await wait(() => document.querySelector('.control-tooltip'));
           check(document.querySelector('.control-tooltip').textContent === 'Change model', 'Hover uses the shared custom tooltip');
           check(!document.querySelector('.api-settings-view select, .api-settings-view [title]'), 'Model controls use custom dropdowns and hints');

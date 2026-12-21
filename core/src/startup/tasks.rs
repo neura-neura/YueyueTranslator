@@ -214,6 +214,9 @@ async fn sync_log_snapshot(
     state.capture.room_context.sync_log(snapshot);
     if snapshot.quit_seq > *last_quit_seq {
         *last_quit_seq = snapshot.quit_seq;
+        if state.config.personal_translator {
+            return;
+        }
         match server::archive_active_conversation(server::ServiceContext::from_app(state)).await {
             Ok(_) => tracing::info!("Archived active conversation after VRChat quit"),
             Err(error) => {

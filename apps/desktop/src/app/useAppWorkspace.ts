@@ -65,6 +65,7 @@ export function useAppWorkspace({
     openConversation: subtitles.openConversation,
     openConversationAt: subtitles.openConversationAt,
     page,
+    compact: compactWindow.compact,
     hasOlderSubtitles: subtitles.hasOlder,
     reportError: runtime.reportError,
     clearErrorFrom: runtime.clearErrorFrom,
@@ -82,7 +83,6 @@ export function useAppWorkspace({
     outputMode: settings.value?.audio.output.mode,
     networkCaptureEnabled: usesVrchatNetwork(settings.value),
     preparePlayerAudioStart: captureRuntime.playerAudioStart.prepare,
-    createConversation: conversation.createConversation,
     clearLookup: selection.clear,
     setCoreCaptureRunning: captureRuntime.setRunning,
     setCoreNetworkRunning: captureRuntime.setNetworkRunning,
@@ -128,11 +128,23 @@ export function useAppWorkspace({
       && conversation.selectedConversation.id !== subtitles.openedConversationId
     ),
   );
+  // A search result is a historical window. Compact mode must always follow the live tail.
+  useEffect(() => {
+    if (compactWindow.compact && subtitles.focusedSubtitleId !== null && conversation.activeConversation) {
+      void subtitles.openConversation(conversation.activeConversation.id);
+    }
+  }, [compactWindow.compact, subtitles.focusedSubtitleId, conversation.activeConversation?.id, subtitles.openConversation]);
   const compactSubtitles = useMemo(() => (
-    compactWindow.compact
+    compactWindow.compact && subtitles.focusedSubtitleId === null
       ? subtitlesForCompactView(subtitles.items)
       : EMPTY_COMPACT_SUBTITLES
-  ), [compactWindow.compact, subtitles.items]);
+  ), [compactWindow.compact, subtitles.focusedSubtitleId, subtitles.items]);
+  const enterCompact = useCallback(async () => {
+    if (subtitles.focusedSubtitleId !== null && conversation.activeConversation) {
+      await subtitles.openConversation(conversation.activeConversation.id);
+    }
+    return compactWindow.enterCompact();
+  }, [compactWindow.enterCompact, conversation.activeConversation?.id, subtitles.focusedSubtitleId, subtitles.openConversation]);
 
   const finishOnboarding = useCallback(async (startCapture: boolean) => {
     await onboardingFlow.finish({
@@ -159,11 +171,12 @@ export function useAppWorkspace({
   }), [captureControl, captureReason, captureRuntime, networkCaptureVisible, networkReason]);
   const compact = useMemo(() => ({
     ...compactWindow,
+    enterCompact,
     selectionPanelOpen,
     overlayOpen,
     subtitles: compactSubtitles,
-    subtitleHistory: subtitles.items,
-  }), [compactSubtitles, compactWindow, overlayOpen, selectionPanelOpen, subtitles.items]);
+    subtitleHistory: subtitles.focusedSubtitleId === null ? subtitles.items : EMPTY_COMPACT_SUBTITLES,
+  }), [compactSubtitles, compactWindow, enterCompact, overlayOpen, selectionPanelOpen, subtitles.focusedSubtitleId, subtitles.items]);
   const conversationsGroup = useMemo(() => ({
     ...conversation,
     selectedLoading: selectedConversationLoading,

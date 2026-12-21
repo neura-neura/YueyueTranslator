@@ -167,9 +167,51 @@ fn clear_changed_target_controls(
 impl TranslationConfig {
     pub(crate) fn resolve_model_assignments(&mut self, default: &ModelBinding) {
         let binding = self.model_selection.resolve(default);
-        resolve_targets(&mut self.speaker_targets, &binding);
-        resolve_targets(&mut self.microphone_targets, &binding);
+        let speaker = self
+            .speaker_model
+            .as_mut()
+            .map(|model| model.resolve(&binding));
+        let microphone = self
+            .microphone_model
+            .as_mut()
+            .map(|model| model.resolve(&binding));
+        resolve_targets(
+            &mut self.speaker_targets,
+            speaker.as_ref().unwrap_or(&binding),
+        );
+        resolve_targets(
+            &mut self.microphone_targets,
+            microphone.as_ref().unwrap_or(&binding),
+        );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn separate_subtitle_models_preserve_targets_and_shared_fallback() {
+    let mut settings = AppConfig::default();
+    settings.model_defaults.translation.model = "shared".into();
+    settings.translation.microphone_model = Some(ModelSelection {
+        model: "microphone".into(),
+        use_default_model: false,
+        ..ModelSelection::default()
+    });
+    let language = settings.translation.microphone_targets[0]
+        .target_language
+        .clone();
+    settings.resolve_model_assignments();
+    assert_eq!(
+        settings.translation.microphone_targets[0].model,
+        "microphone"
+    );
+    assert_eq!(
+        settings.translation.microphone_targets[0].target_language,
+        language
+    );
+    assert_eq!(settings.translation.speaker_targets[0].model, "shared");
+    settings.translation.microphone_model = None;
+    settings.resolve_model_assignments();
+    assert_eq!(settings.translation.microphone_targets[0].model, "shared");
 }
 
 impl AppConfig {
@@ -229,8 +271,24 @@ impl AppConfig {
             model: self.translation.model_selection.model.clone(),
         };
         for preset in &mut self.language_presets {
-            resolve_targets(&mut preset.speaker_targets, &binding);
-            resolve_targets(&mut preset.microphone_targets, &binding);
+            let speaker = self
+                .translation
+                .speaker_model
+                .as_mut()
+                .map(|model| model.resolve(&binding));
+            let microphone = self
+                .translation
+                .microphone_model
+                .as_mut()
+                .map(|model| model.resolve(&binding));
+            resolve_targets(
+                &mut preset.speaker_targets,
+                speaker.as_ref().unwrap_or(&binding),
+            );
+            resolve_targets(
+                &mut preset.microphone_targets,
+                microphone.as_ref().unwrap_or(&binding),
+            );
         }
         let titles = &mut self.conversation_titles;
         if titles.use_default_model {

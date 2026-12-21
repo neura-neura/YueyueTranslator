@@ -446,7 +446,9 @@ async fn run_player(
     let asr_context_source =
         dependencies.asr_context_source(dependencies.player_identity().as_ref());
     let controlled = crate::asr::connection_rate_controlled(&asr);
-    let connect_timeout = if asr.backend == crate::config::QWEN_MANAGED_BACKEND {
+    let connect_timeout = if asr.backend == crate::config::QWEN_MANAGED_BACKEND
+        || asr.backend == crate::config::PARAKEET_BACKEND
+    {
         Duration::from_secs(120)
     } else {
         Duration::from_secs(15)

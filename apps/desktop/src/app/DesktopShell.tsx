@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, LoaderCircle } from "lucide-react";
 
@@ -11,11 +11,10 @@ import type { Page } from "./app-types";
 import { useAnimatedPresence } from "../shared/hooks/use-animated-presence";
 import { SectionErrorBoundary } from "../shared/ui/AppErrorBoundary";
 import { ErrorBanner } from "./components/ErrorBanner";
-import { PastConversationNotice } from "./components/PastConversationNotice";
 import { WorkspaceFrame } from "./components/WorkspaceFrame";
 import { ManualGlossaryPage } from "../glossary/ManualGlossary";
 import { conversationViewKey } from "../conversations/conversation-state";
-import { ConversationSidebar } from "../conversations/ConversationSidebar";
+import { LiveHistoryActions, LiveHistorySearch } from "./components/LiveHistoryTools";
 import { useConversationTransition } from "../conversations/useConversationTransition";
 import { useLiveConversationScroll } from "../conversations/useLiveConversationScroll";
 
@@ -115,7 +114,6 @@ export function DesktopShell({
     chatbox,
     integrations,
     onboarding,
-    locale,
     playerDisplay,
   } = workspace;
   const conversationIds = useMemo(
@@ -160,11 +158,6 @@ export function DesktopShell({
     page === "live" && !stageTransitioning && !liveScroll.followingLiveSubtitles && !chatbox.open,
     140,
   );
-  const titleConfig = settings.value?.conversation_titles;
-  const titleConfigured = Boolean(titleConfig?.model.trim()
-    && providers.catalog.profiles.some((profile) => profile.id === titleConfig.profile_id
-      && profile.capabilities.supports_text_generation));
-  const [sidebarResizing, setSidebarResizing] = useState(false);
   const [settingsNavigation, setSettingsNavigation] = useState<{
     category: SettingsCategory;
     apiTab?: ApiSettingsTab;
@@ -172,15 +165,6 @@ export function DesktopShell({
   } | null>(null);
 
   const chatboxButtonRef = useRef<HTMLButtonElement | null>(null);
-  const shellRef = useRef<HTMLDivElement>(null);
-  const previewSidebarWidth = useCallback((width: number) => {
-    shellRef.current?.style.setProperty("--conversation-sidebar-width", `${width}px`);
-  }, []);
-  const openTitleSettings = useCallback(() => {
-    setSettingsNavigation(null);
-    setSettingsInitialCategory("api");
-    setPage("settings");
-  }, [setPage, setSettingsInitialCategory]);
   const openModelAssignments = useCallback(() => {
     selection.clear();
     runtime.clearErrorFrom("settings");
@@ -259,20 +243,6 @@ export function DesktopShell({
     onboarding.restart();
   }, [onboarding.restart, runtime.health?.capture_requested]);
 
-  const selectConversation = useCallback((id: string) => {
-    conversations.selectConversation(id);
-    selection.clear();
-  }, [conversations.selectConversation, selection.clear]);
-  const selectConversationAt = useCallback((conversationId: string, subtitleId: number) => {
-    conversations.selectConversationAt(conversationId, subtitleId);
-    selection.clear();
-  }, [conversations.selectConversationAt, selection.clear]);
-  const createConversation = useCallback(async () => {
-    if (await conversations.createConversation()) selection.clear();
-  }, [conversations.createConversation, selection.clear]);
-  const toggleConversationSidebar = useCallback(() => {
-    conversations.setSidebarOpen((current) => !current);
-  }, [conversations.setSidebarOpen]);
   const openChatbox = useCallback(() => {
     selection.clear();
     chatbox.show();
@@ -287,55 +257,16 @@ export function DesktopShell({
 
   return (
     <div
-      ref={shellRef}
       hidden={hidden}
       inert={hidden}
       aria-hidden={hidden || undefined}
       className={[
         "app-shell",
         page === "live" ? "live-shell" : "",
-        conversations.sidebarOpen ? "sidebar-open" : "sidebar-collapsed",
-        sidebarResizing ? "sidebar-resizing" : "",
       ].join(" ")}
-      style={{
-        "--conversation-sidebar-width": `${conversations.sidebarWidth}px`,
-      } as CSSProperties}
     >
       {!hidden && <WindowChrome />}
       <div className="app-body">
-        {page === "live" && (
-          <ConversationSidebar
-            open={conversations.sidebarOpen}
-            conversations={conversations.conversations}
-            activeId={conversations.activeConversation?.id}
-            selectedId={conversations.selectedConversation?.id}
-            width={conversations.sidebarWidth}
-            onPreviewWidth={previewSidebarWidth}
-            onWidthChange={conversations.setSidebarWidth}
-            onResizeStateChange={setSidebarResizing}
-            onToggle={toggleConversationSidebar}
-            onNew={createConversation}
-            onSelect={selectConversation}
-            onRename={conversations.renameConversation}
-            onIconChange={conversations.setConversationIcon}
-            onResetCustomization={conversations.resetConversationCustomization}
-            onDelete={conversations.deleteConversation}
-            onGenerateTitle={conversations.generateTitle}
-            titleConfigured={titleConfigured}
-            onOpenTitleSettings={openTitleSettings}
-            onSelectAt={selectConversationAt}
-            onFocusSearch={conversations.search.focus}
-            search={conversations.search}
-          />
-        )}
-        {page === "live" && conversations.sidebarOpen && (
-          <button
-            className="sidebar-scrim"
-            type="button"
-            aria-label={t("conversations.closeSidebar")}
-            onClick={() => conversations.setSidebarOpen(false)}
-          />
-        )}
         <WorkspaceFrame
           page={page}
           scrollRef={liveScroll.liveScrollRef}
@@ -362,6 +293,7 @@ export function DesktopShell({
             </Suspense>
           )}
           toolbar={
+            <>
             <TopStatus
               connection={runtime.connection}
               health={runtime.health}
@@ -369,6 +301,8 @@ export function DesktopShell({
               apiProfiles={providers.catalog.profiles}
               providerDefinitions={providers.catalog.providerDefinitions}
               controls={
+                <div className="live-toolbar-controls">
+                <LiveHistoryActions conversations={conversations} onClear={selection.clear} />
                 <PlayerHistoryControls
                   subtitles={conversations.selectedSubtitles}
                   useLiveHealth
@@ -391,8 +325,11 @@ export function DesktopShell({
                   onSourceMode={handlePlayerSourceMode}
                   onProximityChange={handleProximityChange}
                   onViewPriorityChange={handleViewPriorityChange}
-                />}
+                />
+                </div>}
             />
+            <LiveHistorySearch conversations={conversations} />
+            </>
           }
         >
 
@@ -431,19 +368,6 @@ export function DesktopShell({
                 data-transition-phase={liveStage.phase}
                 data-transition-direction={liveStage.direction}
               >
-                {!stageWaiting
-                  && displayedConversation
-                  && conversations.activeConversation
-                  && displayedConversation.id !== conversations.activeConversation.id
-                  && (
-                    <PastConversationNotice
-                      conversation={displayedConversation}
-                      locale={locale}
-                      onReturnCurrent={() => conversations.selectConversation(
-                        conversations.activeConversation!.id,
-                      )}
-                    />
-                  )}
                 <LiveView
                   subtitles={liveStage.displayedData.subtitles}
                   playerName={settings.value?.vrchat_player_id?.trim() || undefined}

@@ -54,7 +54,7 @@ export function ApiSettingsSection({
       </div>
     </div>
     {activeTab === "models" && <ModelAssignmentsSection settings={settings} profiles={profiles}
-      applySettings={applySettings} />}
+      applySettings={applySettings} onRefreshSettings={onRefreshSettings} />}
     {activeTab === "local" && <LocalModelsSection
       settings={settings}
       locale={locale}

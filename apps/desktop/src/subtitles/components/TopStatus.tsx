@@ -3,7 +3,8 @@ import { Activity } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { vrchatNetworkStatus } from "../../capture/vrchat-network-status";
-import { recognitionEngineLabel } from "../../providers/recognition-services";
+import { liveTranslationServiceName, PARAKEET_ENGLISH_LABEL, recognitionEngineLabel, usesParakeet } from "../../providers/recognition-services";
+import { usePlatformCapabilities } from "../../core-client/capabilities";
 import type {
   ConnectionState,
   Health,
@@ -26,6 +27,8 @@ export function TopStatus({ connection, health, settings, apiProfiles = [], prov
   controls?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { desktop } = usePlatformCapabilities();
+  const supportsParakeet = desktop?.os === "windows" && desktop.arch === "x86_64";
   const [expanded, setExpanded] = useState(() => {
     try { return localStorage.getItem(STATUS_EXPANDED_KEY) !== "false"; }
     catch { return true; }
@@ -66,7 +69,34 @@ export function TopStatus({ connection, health, settings, apiProfiles = [], prov
             <strong>{vrchatStatus.label}</strong>
           </span>
           <i aria-hidden="true" />
-          <span className="status-summary-item"><span className="status-summary-label">{t("status.engine")}</span><strong>{engineLabel(settings, apiProfiles, providerDefinitions)}</strong></span>
+          <span className="status-summary-item status-models">
+            <span className="status-summary-label">{t("status.models")}</span>
+            {settings ? (["microphone", "speaker"] as const).map((source) => {
+              const sourceLabel = t(source === "microphone" ? "status.myVoice" : "status.otherVoices");
+              const enabled = source === "microphone"
+                ? settings.audio?.microphone?.mode !== "disabled"
+                : settings.audio?.output?.mode !== "disabled";
+              const live = liveTranslationServiceName(settings.asr.backend);
+              const recognition = usesParakeet(settings.asr, source, supportsParakeet)
+                ? PARAKEET_ENGLISH_LABEL
+                : recognitionEngineLabel(settings.asr, apiProfiles, providerDefinitions);
+              const targets = settings.translation?.[`${source}_targets`] ?? [];
+              const translation = settings.translation?.mode === "disabled" || !settings.translation
+                ? t("status.modelOff")
+                : [...new Set(targets.map((target, index) => {
+                    if (live && index === 0 && settings.translation.mode === "automatic") return live;
+                    const profile = apiProfiles.find((item) => item.id === target.profile_id);
+                    return target.backend === "plamo_local" ? "PLaMo" : target.model || profile?.name || t("status.modelNotSet");
+                  }))].join(" / ") || t("status.modelNotSet");
+              return <span className="status-model-route" key={source}>
+                <strong>{sourceLabel}</strong>
+                {enabled ? <>
+                  <span>{t("status.transcriptionModel", { model: recognition })}</span>
+                  <span>{t(settings.translation?.mode === "manual" ? "status.manualTranslationModel" : "status.translationModel", { model: translation })}</span>
+                </> : <span>{t("status.modelOff")}</span>}
+              </span>;
+            }) : <span>{t("status.modelNotSet")}</span>}
+          </span>
         </> : <Activity size={18} aria-hidden="true" />}
         </span>
       </button>
@@ -127,14 +157,4 @@ function vrchatSendStatus(
   if (osc.send_gate === "blocked_vrchat_muted") return { label: t("status.pausedVrchatMuted"), tone: "muted" };
   if (osc.send_gate === "blocked_mute_unknown") return { label: t("status.muteUnknown"), tone: "muted" };
   return { label: t("status.sendReady"), tone: "" };
-}
-
-function engineLabel(
-  settings: Settings | null,
-  apiProfiles: ApiProfileView[],
-  providerDefinitions: ProviderDefinition[],
-): string {
-  return settings
-    ? recognitionEngineLabel(settings.asr, apiProfiles, providerDefinitions)
-    : "Qwen3-ASR";
 }

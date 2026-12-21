@@ -277,6 +277,7 @@ impl CoreHandle {
         self.state.content.local_translation_models.cancel().await;
         let plamo_stop = self.state.content.plamo_runtime.stop().await;
         let local_llama_stop = self.state.content.local_llama_runtime.stop().await;
+        translation::managed_ollama::stop().await;
         let qwen_stop = self.state.capture.qwen_runtime.force_stop().await;
         self.model_manager.cancel_all_and_wait().await;
         plamo_stop?;

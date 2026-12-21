@@ -139,7 +139,18 @@ export function recognitionEngineLabel(
 ): string {
   if (asr.backend === "qwen_local_managed") return managedQwenModelLabel(asr.managed_qwen.package_id);
   const profile = currentRecognitionProfile(asr, profiles);
-  return currentRecognitionService(asr, profile, definitions)?.display_name || asr.backend;
+  const service = currentRecognitionService(asr, profile, definitions);
+  return asr.service_settings[asr.backend]?.model.trim() || service?.display_name || asr.backend;
+}
+
+export const PARAKEET_ENGLISH_LABEL = "Parakeet English Unified";
+
+export function usesParakeet(
+  asr: AsrSettings,
+  source: "microphone" | "speaker",
+  available: boolean,
+): boolean {
+  return available && !liveTranslationServiceName(asr.backend) && asr[`${source}_parakeet`] === true;
 }
 
 export function liveTranslationServiceName(serviceId: string | undefined): string | undefined {

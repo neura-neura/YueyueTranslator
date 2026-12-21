@@ -17,6 +17,7 @@ pub(crate) mod context;
 mod deepl;
 mod dispatcher;
 mod local_models;
+pub(crate) mod managed_ollama;
 mod microsoft;
 mod plamo;
 mod plamo_runtime;
@@ -254,28 +255,28 @@ impl TranslationService {
         }
         let (profile, api_key, adapter) =
             self.resolve_remote_profile(target_config, profiles).await?;
+        if profile.provider == providers::OLLAMA_PROVIDER
+            && profile.name == managed_ollama::PROFILE
+        {
+            let translated = managed_ollama::translate(&target_config.model, text, target)
+                .await
+                .map_err(|detail| error("translation.request_failed", detail, true))?;
+            return Ok(TranslationResult {
+                text: translated,
+                source_language: source_language.map(str::to_owned),
+                target_language: target.to_owned(),
+                provider: providers::OLLAMA_PROVIDER.into(),
+                model: Some(target_config.model.clone()),
+            });
+        }
+        let profile = profile.as_ref();
         match adapter {
             ServiceAdapter::DeepLTextTranslation => {
-                deepl::translate(
-                    &self.http,
-                    profile.as_ref(),
-                    &api_key,
-                    text,
-                    source_language,
-                    target,
-                )
-                .await
+                deepl::translate(&self.http, profile, &api_key, text, source_language, target).await
             }
             ServiceAdapter::MicrosoftTextTranslation => {
-                microsoft::translate(
-                    &self.http,
-                    profile.as_ref(),
-                    &api_key,
-                    text,
-                    source_language,
-                    target,
-                )
-                .await
+                microsoft::translate(&self.http, profile, &api_key, text, source_language, target)
+                    .await
             }
             ServiceAdapter::OpenAiResponses
             | ServiceAdapter::OpenAiChatCompletions { .. }
@@ -283,7 +284,7 @@ impl TranslationService {
             | ServiceAdapter::AlibabaChatCompletions
             | ServiceAdapter::GeminiGenerateContent => {
                 self.llm(
-                    profile.as_ref(),
+                    profile,
                     &api_key,
                     &target_config.model,
                     target_config.thinking_enabled,

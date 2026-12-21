@@ -37,11 +37,14 @@ export function resolveModelSelection<T extends ModelSelection>(selection: T, fa
   return resolved;
 }
 
-export function translationModelSelection(settings: Settings, ocr = false): ModelSelection {
-  return resolveModelSelection(
+export function translationModelSelection(settings: Settings, ocr = false, source?: "microphone" | "speaker"): ModelSelection {
+  const shared = resolveModelSelection(
     (ocr ? settings.ocr.model_selection : settings.translation.model_selection) ?? DEFAULT_MODEL_SELECTION,
     settings.model_defaults.translation,
   );
+  return source && !ocr
+    ? resolveModelSelection(settings.translation[`${source}_model`] ?? DEFAULT_MODEL_SELECTION, shared)
+    : shared;
 }
 
 export function translationSelectionReady(selection: ModelBinding, profiles: ApiProfileView[]): boolean {
@@ -96,6 +99,8 @@ export function applyModelDefaults(settings: Settings): Settings {
     translationDefault,
   );
   const ocr = translationModelSelection(settings, true);
+  const speaker = resolveModelSelection(settings.translation.speaker_model ?? DEFAULT_MODEL_SELECTION, translation);
+  const microphone = resolveModelSelection(settings.translation.microphone_model ?? DEFAULT_MODEL_SELECTION, translation);
   const targets = <T extends ModelSelection & { target_language: string }>(
     items: T[],
     fallback: ModelBinding,
@@ -129,8 +134,8 @@ export function applyModelDefaults(settings: Settings): Settings {
     ...settings,
     translation: {
       ...settings.translation, model_selection: translation,
-      speaker_targets: targets(settings.translation.speaker_targets, translation, true),
-      microphone_targets: targets(settings.translation.microphone_targets, translation, true),
+      speaker_targets: targets(settings.translation.speaker_targets, speaker, true),
+      microphone_targets: targets(settings.translation.microphone_targets, microphone, true),
     },
     ocr: {
       ...settings.ocr,
@@ -156,8 +161,8 @@ export function applyModelDefaults(settings: Settings): Settings {
     }),
     learning_ai: withoutBackend(learningModelSelection(settings)),
     language_presets: settings.language_presets.map((preset) => ({ ...preset,
-      speaker_targets: targets(preset.speaker_targets, translation, true),
-      microphone_targets: targets(preset.microphone_targets, translation, true),
+      speaker_targets: targets(preset.speaker_targets, speaker, true),
+      microphone_targets: targets(preset.microphone_targets, microphone, true),
     })),
   };
 }

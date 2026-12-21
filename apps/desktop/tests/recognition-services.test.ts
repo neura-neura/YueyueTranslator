@@ -99,10 +99,12 @@ test("services with preset models preserve a custom model name", () => {
   assert.equal(selected.service_settings[service.id]?.model, "custom-transcribe-v1");
 });
 
-test("engine labels use catalog display names and safely fall back to service IDs", () => {
+test("engine labels prefer the selected model and fall back to the service", () => {
   const selected = selectRecognitionService(asr, definitions[0].services[0]);
-  assert.equal(recognitionEngineLabel(selected, [profile], definitions), "Groq Transcription");
-  assert.equal(recognitionEngineLabel(selected, [], []), "groq-transcribe");
+  assert.equal(recognitionEngineLabel(selected, [profile], definitions), selected.service_settings[selected.backend].model);
+  const unconfigured = { ...selected, service_settings: {} };
+  assert.equal(recognitionEngineLabel(unconfigured, [profile], definitions), "Groq Transcription");
+  assert.equal(recognitionEngineLabel(unconfigured, [], []), "groq-transcribe");
 });
 
 test("managed Qwen is a local source without an API profile", () => {

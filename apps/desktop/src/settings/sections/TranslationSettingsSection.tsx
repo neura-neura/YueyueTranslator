@@ -72,6 +72,9 @@ export function TranslationSettingsSection({ draft, apiProfiles, applySettings, 
           <Languages size={18} />
           <h2>{t("settings.translation.title")}</h2>
         </div>
+        {onOpenModelAssignments && <button type="button" className="secondary-button" onClick={onOpenModelAssignments}>
+          {t("settings.modelAssignments.subtitleSourceTitle")}
+        </button>}
       </div>
 
       <div className="translation-config">
@@ -98,15 +101,6 @@ export function TranslationSettingsSection({ draft, apiProfiles, applySettings, 
             {modeHintKey && (
               <div className="translation-mode-hint">
                 <small>{t(modeHintKey)}</small>
-                {!translationUnavailable && onOpenModelAssignments && (
-                  <button
-                    className="secondary-button translation-mode-hint-action"
-                    type="button"
-                    onClick={onOpenModelAssignments}
-                  >
-                    {t("settings.translation.goToModelAssignments")}
-                  </button>
-                )}
               </div>
             )}
           </div>
@@ -127,7 +121,7 @@ export function TranslationSettingsSection({ draft, apiProfiles, applySettings, 
               </div>
             )}
             <TranslationRouteList
-              modelSelection={translationModelSelection(draft)}
+              modelSelection={translationModelSelection(draft, false, "microphone")}
               title={t("settings.translation.targetLanguageForSelf")}
               targets={draft.translation.microphone_targets}
               liveService={liveTranslate && draft.translation.mode === "automatic" ? draft.asr.backend : undefined}
@@ -139,7 +133,7 @@ export function TranslationSettingsSection({ draft, apiProfiles, applySettings, 
               })}
             />
             <TranslationRouteList
-              modelSelection={translationModelSelection(draft)}
+              modelSelection={translationModelSelection(draft, false, "speaker")}
               title={t("settings.translation.targetLanguageForOtherParty")}
               targets={draft.translation.speaker_targets}
               liveService={liveTranslate && draft.translation.mode === "automatic" ? draft.asr.backend : undefined}

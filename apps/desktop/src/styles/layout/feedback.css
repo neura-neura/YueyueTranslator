@@ -39,6 +39,9 @@
 .status-summary-item:last-child { padding-right: 6px; }
 .status-summary-label { color: var(--text-quiet); font-size: 10px; font-weight: 500; line-height: 13px; letter-spacing: 0.02em; }
 .status-summary strong { display: flex; align-items: center; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+.status-summary .status-models { flex-shrink: 1; min-width: 0; grid-template-rows: auto; gap: 3px; }
+.status-model-route { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 11px; line-height: 16px; }
+.status-model-route > span { overflow-wrap: anywhere; }
 .status-summary .status-motion-content > i { width: 1px; height: 22px; flex: 0 0 1px; background: var(--border); opacity: 0.55; }
 .core-summary strong { display: flex; align-items: center; gap: 6px; }
 .core-summary strong i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-quiet); }

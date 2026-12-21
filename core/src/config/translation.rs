@@ -55,6 +55,10 @@ pub const DEFAULT_TRANSLATION_SYSTEM_PROMPT: &str = concat!(
 pub struct TranslationConfig {
     #[serde(default)]
     pub model_selection: super::ModelSelection,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub microphone_model: Option<super::ModelSelection>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker_model: Option<super::ModelSelection>,
     #[serde(default = "default_translation_mode")]
     pub mode: String,
     #[serde(default = "default_speaker_targets")]
@@ -153,6 +157,8 @@ impl Default for TranslationConfig {
     fn default() -> Self {
         Self {
             model_selection: super::ModelSelection::default(),
+            microphone_model: None,
+            speaker_model: None,
             mode: default_translation_mode(),
             speaker_targets: default_speaker_targets(),
             microphone_targets: default_microphone_targets(),

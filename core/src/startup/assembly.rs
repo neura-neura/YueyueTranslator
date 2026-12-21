@@ -42,6 +42,11 @@ impl RuntimeAssembly {
                 plan.database_path.display()
             )
         })?;
+        if plan.personal_translator {
+            database
+                .consolidate_subtitle_history()
+                .map_err(|error| format!("Failed to consolidate subtitle history: {error}"))?;
+        }
         database
             .set_subtitle_history_max_bytes(plan.config.storage.subtitle_history_max_bytes)
             .map_err(|error| format!("Failed to apply subtitle history storage quota: {error}"))?;

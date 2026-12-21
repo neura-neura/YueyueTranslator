@@ -47,6 +47,7 @@ impl AppConfig {
         self.vision.vr_enabled = false;
         self.external_api.enabled = false;
         self.mcp.enabled = false;
+        self.conversation_titles.auto_generate = false;
     }
 }
 

@@ -358,6 +358,70 @@ fn creating_a_conversation_switches_subsequent_subtitle_ownership() {
 }
 
 #[test]
+fn personal_history_consolidates_old_conversations_and_preserves_search() {
+    let (_path, mut database) = open_temp_db("personal-history");
+    let first = database
+        .add_subtitle(&subtitle("earlier searchable phrase"))
+        .unwrap();
+    let translation = SubtitleTranslation {
+        source_group: None,
+        text: "preserved translation".into(),
+        source_language: Some("en".into()),
+        target_language: "es".into(),
+        provider: "test".into(),
+        model: None,
+        created_at: now_iso8601(),
+    };
+    database
+        .save_translation(first.id.unwrap(), &translation)
+        .unwrap();
+    database.create_conversation().unwrap();
+    let second = database.add_subtitle(&subtitle("middle phrase")).unwrap();
+    database.create_conversation().unwrap();
+    let latest = database.add_subtitle(&subtitle("latest phrase")).unwrap();
+    let id = latest.conversation_id.as_deref().unwrap();
+    database.consolidate_subtitle_history().unwrap();
+    database.consolidate_subtitle_history().unwrap();
+    let catalog = database.conversation_catalog().unwrap();
+    assert_eq!(catalog.conversations.len(), 1);
+    assert_eq!(catalog.conversations[0].id, id);
+    assert_eq!(catalog.conversations[0].subtitle_count, 3);
+    let page = database
+        .conversation_subtitles(id, 10, None)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        page.items.iter().map(|item| item.id).collect::<Vec<_>>(),
+        vec![latest.id, second.id, first.id]
+    );
+    let results = database.search_subtitles("searchable", 10, 0).unwrap();
+    assert_eq!(results.items[0].subtitle.id, first.id);
+    assert_eq!(
+        results.items[0].subtitle.conversation_id.as_deref(),
+        Some(id)
+    );
+    assert_eq!(
+        database
+            .search_subtitles("preserved translation", 10, 0)
+            .unwrap()
+            .items[0]
+            .subtitle
+            .translations,
+        vec![translation]
+    );
+    let cleared = database.delete_conversation(id).unwrap().unwrap();
+    assert_eq!(cleared.conversations.len(), 1);
+    assert_eq!(cleared.conversations[0].subtitle_count, 0);
+    assert!(
+        database
+            .search_subtitles("searchable", 10, 0)
+            .unwrap()
+            .items
+            .is_empty()
+    );
+}
+
+#[test]
 fn conversation_titles_are_deduplicated_and_preserve_custom_titles_and_previous_results() {
     let (_path, mut database) = open_temp_db("conversation-titles");
     assert!(

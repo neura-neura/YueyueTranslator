@@ -127,6 +127,11 @@ pub(crate) async fn spawn_cloud_recognition_session_with_context(
     silence_seconds: f64,
     context_source: Option<super::runtime_context::AsrContextSource>,
 ) -> Result<CloudRecognitionSession, String> {
+    if config.backend == crate::config::PARAKEET_BACKEND {
+        return Ok(CloudRecognitionSession::Segmented(
+            SegmentedUploadSession::spawn_hex(super::hex::prepare().await?),
+        ));
+    }
     let (_profile, service) = active_profile_service(&config)?;
     match service.recognition_transport {
         Some(RecognitionTransport::RealtimeStream) => {

@@ -23,6 +23,7 @@ mod qwen_models;
 mod runtime;
 mod search;
 mod settings;
+mod shared_models;
 mod storage;
 mod translation;
 mod vision;
@@ -293,6 +294,15 @@ pub fn router(state: Arc<AppState>) -> Router {
             delete(local_translation::delete),
         )
         .route("/api/local-models/llama", get(local_llama::status))
+        .route(
+            "/api/local-models/parakeet/prepare",
+            post(shared_models::parakeet),
+        )
+        .route(
+            "/api/local-models/ollama/prepare",
+            post(shared_models::ollama),
+        )
+        .route("/api/local-models/ollama", get(shared_models::ollama_models))
         .route("/api/local-models/gpus", get(local_llama::gpus))
         .route(
             "/api/local-models/llama/inspect",

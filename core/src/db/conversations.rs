@@ -46,6 +46,24 @@ pub(crate) enum TitleRequestError {
 pub(crate) type TitleRequest = Result<(ConversationCatalog, Option<TitleJob>), TitleRequestError>;
 
 impl Database {
+    /// Collapse earlier conversation boundaries without changing subtitle or translation IDs.
+    pub(crate) fn consolidate_subtitle_history(&mut self) -> AppResult<()> {
+        let transaction = self.conn.transaction()?;
+        let active = active_conversation(&transaction)?;
+        transaction.execute(
+            "UPDATE conversations SET started_at = (SELECT MIN(started_at) FROM conversations)
+             WHERE id = ?1",
+            [&active.id],
+        )?;
+        transaction.execute(
+            "UPDATE subtitles SET conversation_id = ?1 WHERE conversation_id <> ?1",
+            [&active.id],
+        )?;
+        transaction.execute("DELETE FROM conversations WHERE id <> ?1", [&active.id])?;
+        transaction.commit()?;
+        Ok(())
+    }
+
     pub fn conversation_catalog(&self) -> AppResult<ConversationCatalog> {
         catalog(&self.conn)
     }

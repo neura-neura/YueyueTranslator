@@ -9,3 +9,20 @@
 .history-toolbar h2 { margin: 0; font-size: 15px; font-weight: 650; }
 .history-toolbar > div > span { color: var(--text-quiet); font-size: 11px; }
 .history-filters { display: flex; gap: 8px; }
+
+.live-toolbar-controls { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; margin-inline-end: auto; }
+.live-history-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.live-history-icon {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--border); color: var(--text-secondary); background: var(--surface);
+  box-shadow: var(--control-shadow); cursor: pointer;
+}
+.live-history-icon:hover, .live-history-icon[aria-expanded="true"] { color: var(--primary-ink); background: var(--surface-elevated); }
+.live-history-icon:disabled { opacity: .45; cursor: default; }
+.live-history-search {
+  pointer-events: auto; margin-top: 10px; width: min(440px, 100%);
+  max-height: min(55vh, 540px); overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+  box-shadow: var(--control-shadow); padding: 12px;
+}
+.live-history-search .conversation-search-field { margin-bottom: 8px; }

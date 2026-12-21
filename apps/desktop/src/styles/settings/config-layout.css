@@ -13,6 +13,21 @@
   background: var(--surface);
 }
 .recognition-section > .capability-notice { margin-bottom: 12px; }
+.recognition-source-models { display: grid; gap: 10px; margin-bottom: 16px; }
+.recognition-source-models > .section-heading,
+.recognition-source-models > .field-description { margin: 0; }
+.recognition-source-model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.recognition-source-model-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.recognition-source-model-card > small { color: var(--text-secondary); }
 .recognition-config-row,
 .translation-config-row {
   display: grid;

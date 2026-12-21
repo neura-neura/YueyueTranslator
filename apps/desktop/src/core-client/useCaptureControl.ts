@@ -2,9 +2,6 @@ import { useCallback, useRef, useState } from "react";
 import { createCaptureController } from "../capture/capture-control";
 
 import { shouldShowVrchatNotRunningWarning } from "../capture/capture-warning";
-import {
-  readTranscriptionStartBehavior,
-} from "../capture/transcription-start";
 import type { CaptureResumeAction } from "../capture/usePlayerAudioStart";
 
 type ReportError = (
@@ -22,7 +19,6 @@ export function useCaptureControl({
   outputMode,
   networkCaptureEnabled = outputMode === "vrchat_players",
   preparePlayerAudioStart,
-  createConversation,
   clearLookup,
   setCoreCaptureRunning,
   setCoreNetworkRunning,
@@ -37,7 +33,6 @@ export function useCaptureControl({
   outputMode: string | undefined;
   networkCaptureEnabled?: boolean;
   preparePlayerAudioStart: (action?: CaptureResumeAction) => Promise<boolean>;
-  createConversation: () => Promise<boolean>;
   clearLookup: () => void;
   setCoreCaptureRunning: (target: boolean) => Promise<boolean>;
   setCoreNetworkRunning: (target: boolean) => Promise<boolean>;
@@ -51,8 +46,7 @@ export function useCaptureControl({
     coreReady,
     getRunning,
     getNetworkRunning,
-    createConversation,
-    clearLookup,
+      clearLookup,
     setCoreCaptureRunning,
     setCoreNetworkRunning,
     networkCaptureEnabled,
@@ -62,8 +56,7 @@ export function useCaptureControl({
     coreReady,
     getRunning,
     getNetworkRunning,
-    createConversation,
-    clearLookup,
+      clearLookup,
     setCoreCaptureRunning,
     setCoreNetworkRunning,
     networkCaptureEnabled,
@@ -73,17 +66,13 @@ export function useCaptureControl({
   if (!controller.current) controller.current = createCaptureController({
     available: () => current.current.coreReady,
     running: () => current.current.getRunning(),
-    newConversation: () => readTranscriptionStartBehavior() === "new_conversation",
+    newConversation: () => false,
     beforeStart: () => (
       current.current.networkCaptureEnabled && !current.current.getNetworkRunning()
         ? current.current.preparePlayerAudioStart("start_capture")
         : Promise.resolve(true)
     ),
-    createConversation: async () => {
-      if (!await current.current.createConversation()) return false;
-      current.current.clearLookup();
-      return true;
-    },
+    createConversation: async () => true,
     setRunning: (target) => current.current.setCoreCaptureRunning(target),
     onPending: setPending,
   });

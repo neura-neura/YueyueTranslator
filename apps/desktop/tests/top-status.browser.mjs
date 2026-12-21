@@ -27,6 +27,7 @@ for (const [width, reduced] of [[1100, false], [860, false], [380, false], [1100
         import zh from './src/i18n/locales/zh-CN.json';
         import en from './src/i18n/locales/en-US.json';
         import {TopStatus} from './src/subtitles/components/TopStatus';
+        import {PlatformCapabilitiesContext} from './src/core-client/capabilities';
         import {PlayerHistoryControls} from './src/subtitles/components/PlayerHistoryControls';
         import {WorkspaceFrame} from './src/app/components/WorkspaceFrame';
         import {updateReducedMotionPreference} from './src/app/app-motion';
@@ -46,8 +47,9 @@ for (const [width, reduced] of [[1100, false], [860, false], [380, false], [1100
           setNetworkState = setNetwork;
           remount = () => setVersion(value => value + 1);
           const networkSettings = network.enabled ? {
-            audio: {output: {mode: 'vrchat_players', player_audio: {enabled: true}}}, vrchat_chatbox: {enabled: false}, osc: {enabled: false},
-            asr: {backend: 'qwen_local_managed', active_profile_id: null, managed_qwen: {package_id: 'qwen3-asr-0.6b-q8_0', device: 'auto'}, service_settings: {}},
+            audio: {microphone: {mode: 'default'}, output: {mode: 'vrchat_players', player_audio: {enabled: true}}}, vrchat_chatbox: {enabled: false}, osc: {enabled: false},
+            asr: {backend: 'qwen_local_managed', microphone_parakeet: true, active_profile_id: null, managed_qwen: {package_id: 'qwen3-asr-0.6b-q8_0', device: 'auto'}, service_settings: {}},
+            translation: {mode: 'automatic', microphone_targets: [{model: 'kaelri/hy-mt2:1.8b-q8_0'}], speaker_targets: [{backend: 'plamo_local'}]},
           } : null;
           const networkHealth = network.enabled ? {
             capture_requested: network.captureRequested, microphone_capture_state: 'stopped', osc: null,
@@ -65,7 +67,9 @@ for (const [width, reduced] of [[1100, false], [860, false], [380, false], [1100
             </div>
           </div>;
         }
-        createRoot(document.getElementById('root')).render(<Fixture />);
+        createRoot(document.getElementById('root')).render(
+          <PlatformCapabilitiesContext.Provider value={{core:null, desktop:{os:'windows', arch:'x86_64'}}}><Fixture /></PlatformCapabilitiesContext.Provider>
+        );
         const check = (value, message) => { if (!value) throw Error(message); };
         const wait = async predicate => {
           for (let i = 0; i < 100; i++) {
@@ -113,6 +117,9 @@ for (const [width, reduced] of [[1100, false], [860, false], [380, false], [1100
           flushSync(() => setNetworkState({enabled: true, captureRequested: true, phase: 'waiting_world', activePlayers: 0}));
           await wait(() => button.querySelector('.status-main.network-status'));
           check(summaryItems() === 4, 'network capture reuses the existing status item');
+          const routes = [...button.querySelectorAll('.status-model-route')];
+          check(routes[0].textContent.includes('Parakeet English Unified') && routes[0].textContent.includes('hy-mt2'), 'The microphone sums up its own transcription and translation models');
+          check(routes[1].textContent.includes('Qwen3-ASR') && routes[1].textContent.includes('PLaMo'), 'Other voices list their own models');
           check(button.querySelector('.status-main').textContent.includes('状态'), 'the merged item retains its status label');
           check(button.querySelector('.status-main').textContent.includes('等待世界加载'), 'network phase appears in the status value');
           checkBounds(button);

@@ -1435,6 +1435,17 @@ fn clear_model_bindings(config: &mut crate::config::AppConfig, profile_id: &str)
             selection.profile_id = None;
         }
     }
+    for selection in [
+        &mut config.translation.microphone_model,
+        &mut config.translation.speaker_model,
+    ] {
+        if selection
+            .as_ref()
+            .is_some_and(|binding| binding.profile_id.as_deref() == Some(profile_id))
+        {
+            *selection = None;
+        }
+    }
     if config.learning_ai.profile_id.as_deref() == Some(profile_id) {
         config.learning_ai.profile_id = None;
     }

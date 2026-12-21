@@ -1053,6 +1053,17 @@ fn validate_translation(
     live_service: &str,
 ) -> Result<(), SettingsValidationError> {
     validate_translation_prompt(&translation.prompt)?;
+    for (name, selection) in [
+        (
+            "translation.microphone_model",
+            &translation.microphone_model,
+        ),
+        ("translation.speaker_model", &translation.speaker_model),
+    ] {
+        if let Some(selection) = selection {
+            validate_translation_selection(name, selection)?;
+        }
+    }
     if !["disabled", "manual", "automatic"].contains(&translation.mode.as_str()) {
         return Err(format!("Unsupported translation mode: {}", translation.mode).into());
     }

@@ -7,6 +7,8 @@ export interface RecognitionServiceSettings {
 
 export interface AsrSettings {
   backend: string;
+  microphone_parakeet?: boolean;
+  speaker_parakeet?: boolean;
   speaker_languages: string[];
   microphone_languages: string[];
   managed_qwen: {

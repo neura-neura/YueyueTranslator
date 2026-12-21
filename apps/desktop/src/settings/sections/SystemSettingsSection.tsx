@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { ChevronDown, ChevronUp, Settings2, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronUp, Settings2, SlidersHorizontal, Captions } from "lucide-react";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -28,11 +28,11 @@ import { ThemeSettings } from "../system/ThemeSettings";
 import { TimeFormatSettings } from "../system/TimeFormatSettings";
 import { SoftwareUpdateSettings } from "../../updates/SoftwareUpdateSettings";
 import type { AppUpdaterState } from "../../updates/useAppUpdater";
-import { ConversationTitleSettingsSection } from "./ConversationTitleSettingsSection";
 import { DebugSettingsSection } from "./DebugSettingsSection";
 import { CapabilityNotice, usePlatformCapabilities } from "../../core-client/capabilities";
 import { ShortcutField } from "../../shared/ui/ShortcutField";
 import { readCompactLockShortcut, writeCompactLockShortcut } from "../../shell/compact-mode";
+import { DEFAULT_COMPACT_RESTORE_PREFERENCES, loadCompactRestorePreferences, saveCompactRestorePreferences, type CompactRestorePreferences } from "../../shell/compact-window-preferences";
 
 export function SystemSettingsSection({
   desktopPreferences,
@@ -51,7 +51,6 @@ export function SystemSettingsSection({
   applySettings,
   updater,
   transcriptionRunning = false,
-  profiles,
   debugRows,
 }: {
   desktopPreferences: DesktopPreferences;
@@ -77,6 +76,23 @@ export function SystemSettingsSection({
   const { core, desktop } = usePlatformCapabilities();
   const [compactLockShortcut, setCompactLockShortcut] = useState(readCompactLockShortcut);
   const [compactLockSaveFailed, setCompactLockSaveFailed] = useState(false);
+  const [compactRestore, setCompactRestore] = useState(DEFAULT_COMPACT_RESTORE_PREFERENCES);
+  const [compactRestoreReady, setCompactRestoreReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void loadCompactRestorePreferences().then((value) => {
+      if (!cancelled) {
+        setCompactRestore(value);
+        setCompactRestoreReady(true);
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
+  const updateCompactRestore = (key: keyof CompactRestorePreferences, value: boolean) => {
+    const next = { ...compactRestore, [key]: value };
+    setCompactRestore(next);
+    saveCompactRestorePreferences(next);
+  };
   const reducedMotion = useSyncExternalStore(subscribeReducedMotionPreference, currentReducedMotionPreference);
   const [interfaceScaleText, setInterfaceScaleText] = useState(() => String(interfaceScale));
   const [playerIdText, setPlayerIdText] = useState(() => draft.vrchat_player_id ?? "");
@@ -262,21 +278,6 @@ export function SystemSettingsSection({
               </span>
             </div>
           </div>
-          {desktop?.os === "windows" && <>
-            <ShortcutField label={t("settings.system.compactLockShortcut")} value={compactLockShortcut}
-              onChange={(shortcut) => {
-                try {
-                  writeCompactLockShortcut(shortcut);
-                  setCompactLockShortcut(shortcut);
-                  setCompactLockSaveFailed(false);
-                } catch {
-                  setCompactLockSaveFailed(true);
-                }
-              }} />
-            {compactLockSaveFailed && <InlineAlert tone="error" role="alert">
-              {t("errors.window.compactLockSave")}
-            </InlineAlert>}
-          </>}
           <div className="settings-toggle-list">
             <PreferenceToggle
               title={t("settings.system.reduceMotion")}
@@ -327,10 +328,37 @@ export function SystemSettingsSection({
             </button>
           </div>
         </section>
-        <ConversationTitleSettingsSection config={draft.conversation_titles} profiles={profiles}
-          onChange={(patch) => applySettings((current) => ({
-            ...current, conversation_titles: { ...current.conversation_titles, ...patch },
-          }))} />
+        <section className="system-settings-group" aria-labelledby="system-subtitle-window-title">
+          <div className="section-heading">
+            <div><Captions size={18} /><h3 id="system-subtitle-window-title">{t("settings.system.subtitleWindow.title")}</h3></div>
+          </div>
+          <div className="settings-toggle-list">
+            {(["rememberPosition", "rememberSize", "rememberBackground", "lockOnEntry"] as const).map((key) => (
+              <PreferenceToggle key={key}
+                title={t(`settings.system.subtitleWindow.${key}`)}
+                description={t(`settings.system.subtitleWindow.${key}Description`)}
+                checked={compactRestore[key]}
+                disabled={!compactRestoreReady || (key === "lockOnEntry" && desktop?.os !== "windows")}
+                onChange={(enabled) => updateCompactRestore(key, enabled)}
+              />
+            ))}
+          </div>
+          {desktop?.os === "windows" && <>
+            <ShortcutField label={t("settings.system.compactLockShortcut")} value={compactLockShortcut}
+              onChange={(shortcut) => {
+                try {
+                  writeCompactLockShortcut(shortcut);
+                  setCompactLockShortcut(shortcut);
+                  setCompactLockSaveFailed(false);
+                } catch {
+                  setCompactLockSaveFailed(true);
+                }
+              }} />
+            {compactLockSaveFailed && <InlineAlert tone="error" role="alert">
+              {t("errors.window.compactLockSave")}
+            </InlineAlert>}
+          </>}
+        </section>
         <StorageSettingsSection
           locale={locale}
           draft={draft}

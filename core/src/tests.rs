@@ -163,6 +163,87 @@ async fn vrchat_quit_event_archives_non_empty_active_conversation() {
     handle.shutdown().await.unwrap();
 }
 
+#[tokio::test]
+async fn personal_history_survives_vrchat_transitions_and_creation_requests() {
+    let directory = tempfile::tempdir().unwrap();
+    let config_path = directory.path().join("config.json");
+    let mut config = config::AppConfig::default();
+    config.audio.output.mode = "disabled".into();
+    config.audio.microphone.mode = "disabled".into();
+    config::save_config(&config_path, &config).unwrap();
+    let handle = start_inner_with_vad_preparation(
+        CoreOptions {
+            config_path,
+            host: Some("127.0.0.1".into()),
+            port: Some(0),
+            session_token: Some("personal-history-test".into()),
+            vad_model_path: None,
+            asr_model_dir: None,
+        },
+        false,
+        true,
+        |_, _| async { Ok(()) },
+    )
+    .await
+    .unwrap();
+    let original_id = {
+        let db = handle.state.content.db.lock().unwrap();
+        db.add_subtitle(&Subtitle {
+            id: None,
+            conversation_id: None,
+            text: "Before VRChat".into(),
+            speaker: None,
+            language: Some("en".into()),
+            started_at: None,
+            ended_at: None,
+            source: "mic".into(),
+            created_at: models::now_iso8601(),
+            translations: Vec::new(),
+        })
+        .unwrap()
+        .conversation_id
+        .unwrap()
+    };
+    let client = crate::http_client();
+    for quit_seq in 1..=2 {
+        handle
+            .state
+            .capture
+            .vrchat_log
+            .publish_snapshot_for_test(vrchat_log::Snapshot {
+                world_name: Some("Test world".into()),
+                quit_seq: quit_seq - 1,
+                ..vrchat_log::Snapshot::default()
+            });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        handle
+            .state
+            .capture
+            .vrchat_log
+            .publish_snapshot_for_test(vrchat_log::Snapshot {
+                quit_seq,
+                ..vrchat_log::Snapshot::default()
+            });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        let catalog: serde_json::Value = client
+            .post(format!("http://{}/api/conversations", handle.address()))
+            .bearer_auth("personal-history-test")
+            .json(&serde_json::json!({}))
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        assert_eq!(catalog["conversations"].as_array().unwrap().len(), 1);
+        assert_eq!(catalog["conversations"][0]["id"], original_id);
+        assert_eq!(catalog["conversations"][0]["subtitle_count"], 1);
+    }
+    handle.shutdown().await.unwrap();
+}
+
 #[cfg(windows)]
 #[tokio::test]
 #[ignore = "requires VRChat to be closed; starts the native waiting-game network worker"]

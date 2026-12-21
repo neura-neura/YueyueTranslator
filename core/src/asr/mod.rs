@@ -1,6 +1,7 @@
 //! Recognition sessions and managed local Qwen models and runtime.
 
 pub(crate) mod alibaba_quota;
+pub(crate) mod hex;
 mod manager;
 mod migration;
 mod mimo;

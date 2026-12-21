@@ -55,6 +55,8 @@ impl ActiveLanguageSession {
             Self::Preset { snapshot, .. } | Self::Override { snapshot } => snapshot.clone(),
         };
         runtime.translation.model_selection = global.translation.model_selection.clone();
+        runtime.translation.microphone_model = global.translation.microphone_model.clone();
+        runtime.translation.speaker_model = global.translation.speaker_model.clone();
         runtime
             .translation
             .resolve_model_assignments(&global.model_defaults.translation);
@@ -107,6 +109,8 @@ pub fn select_session(
                         .clone(),
                     translation: TranslationConfig {
                         model_selection: global.translation.model_selection.clone(),
+                        microphone_model: global.translation.microphone_model.clone(),
+                        speaker_model: global.translation.speaker_model.clone(),
                         mode: preset.translation_mode.clone(),
                         speaker_targets: preset.speaker_targets.clone(),
                         microphone_targets: preset.microphone_targets.clone(),
@@ -122,6 +126,8 @@ pub fn select_session(
                 microphone_recognition_languages: override_config.microphone_recognition_languages,
                 translation: TranslationConfig {
                     model_selection: global.translation.model_selection.clone(),
+                    microphone_model: global.translation.microphone_model.clone(),
+                    speaker_model: global.translation.speaker_model.clone(),
                     mode: override_config.translation_mode,
                     speaker_targets: override_config.speaker_targets,
                     microphone_targets: override_config.microphone_targets,

@@ -8,6 +8,13 @@
 
 # Changelog
 
+## [0.5.1] - 2026-12-20
+
+- **Subtitle window preferences.** Find four switches under **Settings → System → Subtitle window**. The app remembers position, width, height, transparency, and opacity across restarts. Automatic locking is off by default. Use the shortcut shown in the same section to unlock the window.
+- **One continuous subtitle history (experimental).** The main window and Subtitle Mode share the latest captions across capture restarts and VRChat sessions. Press **Ctrl+F** in the main window to search original and translated text. Use the history toolbar to clear records or set the rolling limit under **Settings → System → Storage**. Existing subtitle records in the Yueyue profile are consolidated on upgrade.
+- **Separate speech and translation models.** Choose the transcription model for each audio source, including Parakeet English Unified on Windows x64. The model assignment page offers one translation dropdown per source and a shared Ollama refresh button. The live status shows the model used for each task.
+- **Signed in-app updates.** Version 0.5.1 is the first build that can install signed updates from this repository. If you are using 0.5.0 or an earlier test build, download the Windows x64 installer below and run it once. Future versions can be installed from **Settings → System → Software updates**.
+
 ## [0.5.0] - 2026-12-09
 
 #### Features & Improvements

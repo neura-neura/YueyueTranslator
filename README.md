@@ -6,7 +6,7 @@
 
 Live captions and translation for your microphone and desktop audio, with a floating subtitle window, screen OCR, a SteamVR overlay, and a personal glossary.
 
-**[Download 月月Translator 0.5.0 for Windows x64](https://github.com/neura-neura/YueyueTranslator/releases/download/yueyue-v0.5.0/YueyueTranslator-0.5.0-windows-x64-main.exe)** · [Release notes](https://github.com/neura-neura/YueyueTranslator/releases/tag/yueyue-v0.5.0)
+**[Download 月月Translator 0.5.1 for Windows x64](https://github.com/neura-neura/YueyueTranslator/releases/download/0.5.1/YueyueTranslator-0.5.1-windows-x64.exe)** · [Release notes](https://github.com/neura-neura/YueyueTranslator/releases/tag/0.5.1)
 
 🌙 [Floating subtitles](#floating-subtitles) · ✦ [My Glossary](#my-glossary) · 🎧 [Recognition and VR](#recognition-translation-and-vr) · [Migration](#settings-and-migration-from-vrcs)
 
@@ -47,7 +47,10 @@ Open **My glossary** from the bottom dock to add terms manually, edit or delete 
 
 ## Recognition, translation, and VR
 
-- **Local and cloud models.** Use **API and Models → Model Assignments** to configure subtitle translation, OCR recognition and translation, and conversation titles.
+- **Separate recognition models on Windows x64.** In **Recognition → Speech-to-text models**, choose Parakeet English Unified for an English-speaking microphone or output source and leave the other source on multilingual Qwen or your selected recognition provider. Live speech-to-speech services use their own recognition. The live status bar lists transcription and translation separately for each audio source.
+- **Separate text translation.** In **API and Models → Model Assignments**, use the two subtitle model dropdowns to choose the default translator or detected Ollama models independently for your voice and other voices. **Refresh models** updates the list. On Windows x64, the **Set up local HY-MT2** option prepares the local translator for the selected source and reuses Transcord and Ollama models when available.
+- **Local and cloud models.** Use **API and Models → Model Assignments** to configure subtitle translation and OCR recognition and translation.
+- **One continuous subtitle history (experimental).** The main window and compact subtitle mode share the same conversation across capture sessions and VRChat world changes. Press **Ctrl+F** to search original or translated text. Clear records from the history toolbar or set the rolling storage limit under **Settings → System → Storage**. Existing subtitle records are consolidated on upgrade.
 - **Long pauses.** For managed local Qwen ASR, enable **Keep Qwen ASR loaded** in **Recognition** to keep the model in memory during silence. With that option off, idle unloading frees memory and the existing capture session can resume when audio returns.
 - **Headset and screen features.** The VR overlay, screen OCR, VRChat audio, Chatbox, and OSC controls are available in the personal edition.
 - **Focused feature set.** This edition removes the Learning AI dictionary workflow, Anki, Visual Questions, MCP Server, External API, and VRCX integration from the user interface. The square moon logo and lavender accents are used across the light and dark themes and the VR overlay.
