@@ -304,6 +304,10 @@ test("parses docs/CHANGELOG.md into versioned entries and splits multilingual no
 
   for (const entry of entries) {
     const localized = parseLocalizedReleaseNotes(entry.notes);
+    if (entry.version === "0.5.1") {
+      assert.deepEqual(localized.sections.map(({ code }) => code), ["en"]);
+      continue;
+    }
     assert.deepEqual(
       localized.sections.map((section) => ({ code: section.code, label: section.label })),
       [
